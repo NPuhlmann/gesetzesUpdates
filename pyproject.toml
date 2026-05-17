@@ -6,6 +6,9 @@ requires-python = ">=3.12"
 dependencies = [
   "lxml>=5.3",
   "httpx>=0.28",
+  "anthropic>=0.92",
+  "pydantic>=2.10",
+  "pyyaml>=6.0",
 ]
 
 [dependency-groups]
