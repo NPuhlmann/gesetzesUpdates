@@ -221,11 +221,22 @@ def _render_textdaten(textdaten: etree._Element | None) -> tuple[str, int]:
     return _render_content(content)
 
 
+def _is_element(node) -> bool:
+    """True für echte Elements; False für Comments/ProcessingInstructions.
+
+    lxml-Iteration über `for child in element` liefert auch Kommentare und PIs;
+    deren .tag ist eine Cython-Funktion und QName() würde dort crashen.
+    """
+    return isinstance(node.tag, str)
+
+
 def _render_content(content: etree._Element) -> tuple[str, int]:
     """Walk Top-Level-Children von <Content>."""
     out_lines: list[str] = []
     num_p = 0
     for child in content:
+        if not _is_element(child):
+            continue
         tag = etree.QName(child).localname
         if tag == "P":
             line = _render_paragraph(child)
@@ -271,6 +282,8 @@ def _render_list(dl: etree._Element) -> str:
         # Pairs DT (Marker) + DD (Inhalt)
         marker: str | None = None
         for child in dl:
+            if not _is_element(child):
+                continue
             ctag = etree.QName(child).localname
             if ctag == "DT":
                 marker = _flatten_inline(child).strip()
@@ -318,6 +331,10 @@ def _flatten_inline(element: etree._Element, br_as: str = "  \n") -> str:
         if el.text:
             out.append(_escape_md(el.text))
         for child in el:
+            if not _is_element(child):
+                if child.tail:
+                    out.append(_escape_md(child.tail))
+                continue
             tag = etree.QName(child).localname
             if tag == "BR":
                 out.append(br_as)

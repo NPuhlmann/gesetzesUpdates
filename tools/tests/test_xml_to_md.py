@@ -127,6 +127,36 @@ def test_heading_with_newline_in_titel(tmp_path: Path):
     assert "Nachlassgläubigern,\nEinsichtsrecht" not in md
 
 
+def test_xml_with_comments_and_pi(tmp_path: Path):
+    """XML-Kommentare und Processing-Instructions dürfen den Walker nicht crashen."""
+    xml = tmp_path / "comments.xml"
+    xml.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<?some-pi data?>'
+        "<dokumente>"
+        "<!-- Top-level Kommentar -->"
+        "<norm><metadaten><jurabk>C</jurabk><langue>C-Test</langue></metadaten>"
+        "<textdaten><text format='XML'><Content/></text></textdaten></norm>"
+        "<norm><metadaten><enbez>§ 1</enbez></metadaten><textdaten>"
+        "<text format='XML'><Content>"
+        "<!-- Kommentar im Content -->"
+        "<P>Vor <!-- inline kommentar --> nach.</P>"
+        "<P>Zweiter Absatz.</P>"
+        "</Content></text></textdaten></norm>"
+        "</dokumente>",
+        encoding="utf-8",
+    )
+    result = xml_to_md.convert(
+        xml_path=xml, slug="c",
+        gesetze_root=tmp_path / "g",
+        quelle_url="x", xml_quelle="x",
+    )
+    md = result.md_path.read_text(encoding="utf-8")
+    assert "### § 1" in md
+    assert "Vor  nach." in md or "Vor nach." in md
+    assert "Zweiter Absatz." in md
+
+
 def test_raises_on_empty_xml(tmp_path: Path):
     empty = tmp_path / "empty.xml"
     empty.write_text("<?xml version='1.0'?><dokumente></dokumente>", encoding="utf-8")
