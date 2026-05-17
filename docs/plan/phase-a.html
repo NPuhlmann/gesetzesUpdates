@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase A · Repo &amp; Bootstrap — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Phase A · Repo &amp; Bootstrap</h1>
+      <p class="lede">Woche 1 — vom leeren Repo zum vollständigen Datenstand aller ~6500 Bundesgesetze.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span class="tag">Phase A</span>
+      <span>Aufwand: ~10–15 h</span>
+      <span>Abhängigkeiten: keine</span>
+    </p>
+
+    <h2>Ziel</h2>
+    <p>Am Ende dieser Phase liegt ein öffentliches GitHub-Repository mit allen aktuell verfügbaren Bundesgesetzen als Markdown vor, validiert gegen die HTML-Originale. Der Scraper, der diesen Stand erzeugt hat, ist reproduzierbar.</p>
+
+    <h2>A.1 — Repo-Skeleton anlegen</h2>
+    <h3>Schritte</h3>
+    <ol>
+      <li>Lokales Verzeichnis <code>gesetzesUpdates/</code> initialisieren, GitHub-Repo (öffentlich) anlegen.</li>
+      <li>Lizenz-Dateien anlegen: <code>LICENSE-DATA</code> (CC-BY-4.0 für Aufbereitung) und <code>LICENSE-CODE</code> (MIT für Scraper/Site).</li>
+      <li>Skeleton-Dateien: <code>README.md</code>, <code>IMPRESSUM.md</code> (Platzhalter), <code>DATENSCHUTZ.md</code> (Platzhalter), <code>DISCLAIMER.md</code>.</li>
+      <li>Verzeichnisse: <code>gesetze/</code>, <code>_source/</code>, <code>changes/</code>, <code>tools/</code>, <code>meta/</code>, <code>n8n/</code>, <code>site/</code>.</li>
+      <li><code>.gitignore</code> (Python venv, Node modules, OS-Artefakte).</li>
+      <li><code>meta/state.json</code> initial leer: <code>{ "last_run": null, "gesetze": {} }</code>.</li>
+    </ol>
+
+    <h3>README-Inhalt</h3>
+    <ul>
+      <li>Was ist GesetzesUpdates (1 Absatz Pitch)</li>
+      <li>Status (z.B. „Pre-Alpha, MVP in Arbeit“)</li>
+      <li>Daten-Lizenz und Code-Lizenz</li>
+      <li>Disclaimer-Hinweis prominent</li>
+      <li>Wie reproduzieren (Quickstart für Entwickler)</li>
+      <li>Beitragsmöglichkeiten (Issues, Spenden)</li>
+    </ul>
+
+    <h2>A.2 — Scraper schreiben</h2>
+    <h3>tools/scraper.py</h3>
+    <p>Aufgaben:</p>
+    <ul>
+      <li>HTTP-GET auf <code>https://www.gesetze-im-internet.de/gii-toc.xml</code>.</li>
+      <li>Parsen mit lxml, pro <code>&lt;item&gt;</code> die ZIP-URL extrahieren.</li>
+      <li>Vergleich gegen <code>meta/state.json</code>: ETag/Last-Modified pro Eintrag.</li>
+      <li>Für geänderte/neue Einträge: ZIP herunterladen, XML extrahieren, in <code>_source/&lt;slug&gt;/&lt;datum&gt;.xml</code> ablegen.</li>
+      <li>Rate-Limit: max. 5 parallele Downloads, 200 ms zwischen Requests, User-Agent setzen.</li>
+      <li>Retry-Logik: 3× exponential backoff bei 5xx oder Timeout.</li>
+    </ul>
+
+    <h3>tools/xml_to_md.py</h3>
+    <p>Konvertiert GII-XML nach Markdown nach den Konventionen aus <a href="architektur.html">02 · Architektur</a>.</p>
+    <p>Implementierungsschritte:</p>
+    <ol>
+      <li>Tree-Walking pro Norm-Element. Mapping XML-Element → MD-Konstrukt:
+        <ul>
+          <li><code>&lt;norm&gt;</code> mit Gliederungsebene Buch/Abschnitt → <code>##</code></li>
+          <li><code>&lt;norm&gt;</code> einzelner § → <code>###</code></li>
+          <li><code>&lt;Absatz&gt;</code> → eigene Zeile <code>(N) Text</code></li>
+          <li>Aufzählungen <code>1.</code>, <code>2.</code> → MD-Liste eingerückt</li>
+          <li>Hervorhebungen <code>&lt;B&gt;</code>, <code>&lt;I&gt;</code> → <code>**</code>, <code>*</code></li>
+        </ul>
+      </li>
+      <li>Whitespace-Normalisierung: keine Tab-Mischung, Unix-Linebreaks, kein trailing whitespace.</li>
+      <li>Ein Absatz = eine Zeile. Sätze NICHT umbrechen.</li>
+      <li>Anlagen-Bilder als PNG/SVG nach <code>gesetze/&lt;shard&gt;/&lt;slug&gt;/anlagen/&lt;name&gt;</code>.</li>
+      <li><code>meta.json</code> pro Gesetz schreiben (Abkürzung, Titel, FNA, Ausfertigungsdatum, Quelle-URL).</li>
+    </ol>
+
+    <h3>Code-Inspiration</h3>
+    <p>Forke die Logik aus <a href="https://github.com/bundestag/gesetze">bundestag/gesetze</a> (Apache 2). Modernisieren auf Python 3.12, lxml, type hints, pytest.</p>
+
+    <h2>A.3 — Validierung des Konverters</h2>
+    <h3>Stichproben gegen Original-HTML</h3>
+    <ul>
+      <li>Test-Korpus aus 10 Gesetzen: BGB, StGB, GG, AO, EStG, SGB I, BImSchG, GwG, BetrVG, UWG.</li>
+      <li>Pro Gesetz: MD-Output rendern, gegen die HTML-Variante auf gesetze-im-internet.de vergleichen — manuell, einmalig.</li>
+      <li>Automatisierte Checks im <code>pytest</code>: jede § enthält mindestens einen Absatz <code>(1)</code>; Anzahl §§ stimmt mit XML-Knoten überein; keine Roh-XML-Tags im Output.</li>
+    </ul>
+
+    <h3>Akzeptanzkriterien</h3>
+    <ul>
+      <li>BGB-Markdown rendert in GitHub-Preview ohne Layout-Brüche.</li>
+      <li>Diff zwischen zwei zeitlich versetzten BGB-Versionen (aus QuantLaw-Archiv) zeigt eine BGB-Änderung als wenige Zeilen, nicht als Wall-of-Red.</li>
+    </ul>
+
+    <h2>A.4 — Bootstrap-History (optional, empfohlen)</h2>
+    <p>Aus <a href="https://github.com/QuantLaw/gesetze-im-internet">QuantLaw/gesetze-im-internet</a> Tag-für-Tag XML-Snapshots ziehen (Mai 2020 – April 2025), durch den Konverter laufen lassen, in chronologischen Commits ins Repo spielen.</p>
+    <p>Vorteil: Tag-1 zeigt das Frontend schon echte 5-Jahres-Diffs.</p>
+    <p>Aufwand-Schätzung: ~6 h für Skript + ~30 min Laufzeit für den Initial-Commit-Storm.</p>
+    <p>Wenn zu aufwendig: nur aktueller Stand committen; Historie wächst ab Launch.</p>
+
+    <h2>A.5 — Vollständigkeits-Audit</h2>
+    <p>Liste „wichtige Bundesgesetze“ (manuell kuratiert, ~50 Stück) gegen GII-TOC abgleichen. Was fehlt? Notieren in <code>meta/lücken.md</code> für späteren Workaround (z.B. manuelles Einspielen aus recht.bund.de PDF + OCR).</p>
+
+    <h2>Deliverable A</h2>
+    <div class="callout">
+      <ul>
+        <li>Öffentliches GitHub-Repo mit Skeleton, Lizenzen, README, Disclaimer.</li>
+        <li>Funktionierender Scraper + XML→MD-Konverter mit pytest-Tests.</li>
+        <li>Alle ~6500 aktuellen Bundesgesetze als Markdown committed.</li>
+        <li>Validierungs-Stichprobe (10 Gesetze) bestanden.</li>
+        <li>Optional: Bootstrap-Historie aus QuantLaw-Archiv eingespielt.</li>
+        <li><code>meta/lücken.md</code> mit identifizierten Quellen-Lücken.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="architektur.html">02 · Architektur</a>
+      <a class="next" href="phase-b.html">Phase B · Pipeline</a>
+    </nav>
+  </main>
+</body>
+</html>

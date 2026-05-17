@@ -1,0 +1,13 @@
+# Test-Korpus für Phase A — 10 wichtige Bundesgesetze
+# Slugs nach gesetze-im-internet.de (vorletztes Pfad-Segment der xml.zip-URL).
+# Lines mit # werden ignoriert.
+bgb
+stgb
+gg
+ao_1977
+estg
+sgb_1
+bimschg
+gwg_2017
+betrvg
+uwg

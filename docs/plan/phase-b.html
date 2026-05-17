@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase B · Wöchentliche Pipeline — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Phase B · Wöchentliche Pipeline</h1>
+      <p class="lede">Woche 2 — jeden Sonntag um 03:00 läuft die Pipeline automatisch und committet Änderungen.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span class="tag">Phase B</span>
+      <span>Aufwand: ~8–12 h</span>
+      <span>Abhängigkeiten: Phase A abgeschlossen, n8n-Server erreichbar</span>
+    </p>
+
+    <h2>Ziel</h2>
+    <p>Vollautomatisierter wöchentlicher Lauf: Quelle pollen, Änderungen erkennen, konvertieren, committen, Build-Trigger an GitHub Actions senden. Manuelles Eingreifen nur im Ausnahmefall.</p>
+
+    <h2>B.1 — n8n-Workflow <code>weekly-scrape</code></h2>
+
+    <h3>Workflow-Schritte (linear)</h3>
+    <pre><code>[Cron] So 03:00 Europe/Berlin
+   │
+   ▼
+[Code] Repo-Clone vorbereiten
+   - shallow clone des Repos in /tmp/wd
+   - git config user.name "GesetzesUpdates Bot"
+   - git config user.email "bot@..."
+   │
+   ▼
+[HTTP] GET https://www.gesetze-im-internet.de/gii-toc.xml
+   │
+   ▼
+[Code] Parse TOC + diff gegen meta/state.json
+   - Output: changed = [{slug, url, etag}]
+   │
+   ▼
+[SplitInBatches] changed (Größe 10)
+   │
+   ▼ pro Eintrag:
+[HTTP] GET ZIP
+[Code] Python via SSH: xml_to_md.py
+[Code] Schreibe gesetze/&lt;shard&gt;/&lt;slug&gt;/index.md
+[Code] Schreibe _source/&lt;slug&gt;/&lt;datum&gt;.xml
+   │
+   ▼ Sammler:
+[Code] Diff-Erkennung
+   - git diff gegen vorherigen Stand pro Gesetz
+   - Sammle change_events = [{slug, diff_path, before_hash, after_hash}]
+   │
+   ▼
+[Code] LLM-Stufe (Phase C) — siehe phase-c.html
+   │
+   ▼
+[Code] Commits erzeugen
+   - Pro change_event: git add + git commit
+   - Abschließend Merge-Commit "BGBl YYYY/NN" (falls Quelle bekannt)
+   │
+   ▼
+[Code] git push origin main
+   │
+   ▼
+[HTTP] POST repository_dispatch an GitHub Actions
+   - Event-Type: "data-updated"
+   - Payload: {week: "2026-05-17", changes_count: N}
+   │
+   ▼
+[Slack/E-Mail] Benachrichtigung (bei Fehler ODER bei N&gt;0)</code></pre>
+
+    <h3>Wichtige n8n-Details</h3>
+    <ul>
+      <li>Workflow-Export als JSON in <code>n8n/weekly-scrape.json</code> committen (Reproduzierbarkeit).</li>
+      <li>Secrets (GitHub-Deploy-Key, Anthropic-API-Key) in n8n-Credentials, nie in den Workflow-JSON.</li>
+      <li>Locking: Workflow-Setting „prevent concurrent runs“ aktivieren — kein Doppellauf.</li>
+      <li>Timeout pro Run: 60 min. Erwartung: 10–20 min bei „normaler“ Woche.</li>
+      <li>Retry-on-Failure: 1× nach 30 min, dann Notification.</li>
+    </ul>
+
+    <h2>B.2 — Quervalidierung über BGBl-RSS</h2>
+    <p>Paralleler kleiner Workflow <code>bgbl-watcher</code>, läuft 2× täglich:</p>
+    <ul>
+      <li>RSS Teil I + II lesen, neue Einträge mit ELI-URL extrahieren.</li>
+      <li>Pro Eintrag in <code>meta/pending-verkuendung.json</code> ablegen.</li>
+      <li>Wenn ein Eintrag älter als 14 Tage und immer noch nicht über gesetze-im-internet.de erschienen ist: in <code>meta/lücken.md</code> flaggen.</li>
+    </ul>
+    <p>Optional fürs MVP, aber sehr nützlich: Es zeigt „Verkündet seit X Tagen, Volltext folgt“ und positioniert uns als <em>aktueller</em> als buzer.</p>
+
+    <h2>B.3 — Commit-Strategie</h2>
+    <h3>Pro Gesetz ein Commit</h3>
+    <pre><code>$ git log --oneline gesetze/b/bgb/
+
+a1b2c3d bgb: §§ 312, 312a geändert
+e4f5g6h bgb: § 309 Nr. 5 neu gefasst
+...</code></pre>
+
+    <h3>Merge-Commit pro BGBl-Ausgabe</h3>
+    <p>Wenn der Lauf mehrere Gesetze einer BGBl-Ausgabe trifft, alle Commits auf einem temporären Branch sammeln und mit Merge zurückführen:</p>
+    <pre><code>$ git log --oneline --graph
+
+*   m0n1o2p Merge: BGBl 2026 I Nr. 42 vom 12.05.2026
+|\
+| * a1b2c3d bgb: §§ 312, 312a geändert
+| * e4f5g6h stgb: § 184k neu eingefügt
+|/</code></pre>
+
+    <h3>Commit-Message-Konvention</h3>
+    <pre><code>&lt;slug&gt;: &lt;was geändert&gt;
+
+Quelle: BGBl &lt;jahr&gt; &lt;teil&gt; Nr. &lt;nr&gt;, S. &lt;seite&gt; (optional)
+ELI: https://www.recht.bund.de/eli/bund/BGBl-1/2026/42/...
+Stammgesetz: &lt;volltitel des ändG&gt;
+FNA: 400-2</code></pre>
+
+    <h2>B.4 — Diff-Normalisierung</h2>
+    <p><code>tools/diff_normalize.py</code> reduziert „Lärm“ vor dem eigentlichen <code>git diff</code>:</p>
+    <ul>
+      <li>Trailing-Whitespace und doppelte Leerzeilen vereinheitlichen.</li>
+      <li>Unicode-Normalform NFC erzwingen.</li>
+      <li>Geschützte Leerzeichen (U+00A0) konsistent ersetzen.</li>
+      <li>Datums-/Aktualisierungsfelder nicht in <code>index.md</code> halten — gehören in <code>meta.json</code> bzw. <code>state.json</code>.</li>
+    </ul>
+    <p>Ohne diese Normalisierung wirken kosmetische Quellenänderungen wie inhaltliche Diffs und lösen unnötige LLM-Aufrufe aus.</p>
+
+    <h2>B.5 — Fehlerfälle</h2>
+    <table>
+      <thead><tr><th>Fall</th><th>Reaktion</th></tr></thead>
+      <tbody>
+        <tr><td>TOC nicht erreichbar (5xx, Timeout)</td><td>3× Retry, dann Workflow abbrechen, Notification, kein Commit.</td></tr>
+        <tr><td>ZIP korrupt</td><td>Skip-Eintrag, in <code>meta/errors.json</code> loggen, mit nächster Woche erneut versuchen.</td></tr>
+        <tr><td>Konvertierung wirft Exception</td><td>Original-XML committen (in <code>_source/</code>), MD nicht überschreiben, Issue im Repo automatisch öffnen.</td></tr>
+        <tr><td>git push schlägt fehl (Konflikt)</td><td>Workflow ist single-writer — sollte nicht passieren. Falls doch: rebase, retry.</td></tr>
+        <tr><td>LLM-Stufe schlägt fehl</td><td>Commit der Gesetzesänderung trotzdem durchführen; LLM-Output später nachholen (siehe Phase C).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>B.6 — Manueller Notlauf</h2>
+    <p>Der Workflow muss auch manuell triggerbar sein (per n8n-Webhook), für:</p>
+    <ul>
+      <li>Korrekturläufe nach Bugfix im Konverter.</li>
+      <li>Ad-hoc-Crawl wenn aus BGBl-RSS hervorgeht, dass eine wichtige Änderung gekommen ist.</li>
+    </ul>
+
+    <h2>Deliverable B</h2>
+    <div class="callout">
+      <ul>
+        <li>n8n-Workflow <code>weekly-scrape</code> aktiv, getestet mit mind. einer echten Wochen-Iteration.</li>
+        <li>Workflow-Export als JSON im Repo.</li>
+        <li>Funktionierender repository_dispatch an GitHub Actions.</li>
+        <li>Notification (E-Mail oder Slack) bei Fehlern und bei Änderungen.</li>
+        <li><code>bgbl-watcher</code> als Quervalidierung (optional, aber empfohlen).</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="phase-a.html">Phase A · Repo</a>
+      <a class="next" href="phase-c.html">Phase C · LLM</a>
+    </nav>
+  </main>
+</body>
+</html>

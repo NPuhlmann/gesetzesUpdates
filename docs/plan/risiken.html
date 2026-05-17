@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risiken &amp; offene Punkte — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Risiken &amp; offene Punkte</h1>
+      <p class="lede">Was schiefgehen kann, was vor Phase A zu prüfen ist, und was für später vorgemerkt bleibt.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>Technische Risiken</h2>
+    <table>
+      <thead><tr><th>Risiko</th><th>Wahrscheinlichkeit</th><th>Auswirkung</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>GII-XML enthält Lücken (nicht alle Bundesgesetze)</td>
+          <td>Hoch</td>
+          <td>Mittel</td>
+          <td>Audit gegen kuratierte „Wichtige Bundesgesetze“-Liste in Phase A.5; manuelles Nachpflegen, in <code>meta/lücken.md</code> dokumentiert.</td>
+        </tr>
+        <tr>
+          <td>Latenz gesetze-im-internet.de (Tage bis Wochen nach Verkündung)</td>
+          <td>Sicher</td>
+          <td>Mittel</td>
+          <td>RSS von recht.bund.de als Frühwarnung; UI-Label „verkündet seit X Tagen, Volltext folgt“.</td>
+        </tr>
+        <tr>
+          <td>LLM-Halluzination (erfundene Norm-Nummern, falsche Datumsangaben)</td>
+          <td>Hoch ohne Gegenmaßnahmen</td>
+          <td>Hoch (Reputationsrisiko)</td>
+          <td>Striktes JSON-Schema; Validierung gegen Repo-Inhalt; manuelle Stichprobe 4 Wochen; klare Disclaimer.</td>
+        </tr>
+        <tr>
+          <td>Konverter parst Edge-Cases falsch (Anlagen, Tabellen, Formeln)</td>
+          <td>Mittel</td>
+          <td>Mittel</td>
+          <td>Stichproben-Tests; Fallback: Original-XML bleibt in <code>_source/</code>, Reproduzierbarkeit gegeben.</td>
+        </tr>
+        <tr>
+          <td>n8n-Server geht offline am Sonntag</td>
+          <td>Niedrig–Mittel</td>
+          <td>Niedrig</td>
+          <td>Manueller Notlauf via Webhook; Workflow ist idempotent, kann verspätet laufen.</td>
+        </tr>
+        <tr>
+          <td>GitHub-Pages-Repo-Größe wächst über 1 GB (nach ~15 Jahren)</td>
+          <td>Niedrig kurzfristig</td>
+          <td>Mittel</td>
+          <td>Repo-Split (Daten ↔ Site) oder Wechsel zu Cloudflare Pages mit JSON-Chunks.</td>
+        </tr>
+        <tr>
+          <td>QuantLaw-Archiv inaktiv → kein Bootstrap-History</td>
+          <td>Bekannt unklar</td>
+          <td>Niedrig</td>
+          <td>Bootstrap optional; Repo startet eben mit Tag-1-Stand und baut Historie organisch auf.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Inhaltliche Risiken</h2>
+    <table>
+      <thead><tr><th>Risiko</th><th>Auswirkung</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Falsche LLM-Erklärung wird viral, juristisch problematisch</td>
+          <td>Hoch (Reputation, evtl. Abmahnung)</td>
+          <td>Disclaimer prominent (Seite + neben jeder Erklärung); Erklärung führt nie Mandantenrat („Sie sollten…“); Korrektur-Workflow vorbereiten (Issue → Re-Generate + Korrektur-Commit, alte Erklärung mit Hinweis archiviert).</td>
+        </tr>
+        <tr>
+          <td>Erklärung ist sachlich richtig, aber irreführend einseitig</td>
+          <td>Mittel</td>
+          <td>Feld <code>unsicherheiten</code> erzwingt zumindest eine offene Frage; Stichprobe in den ersten 4 Wochen.</td>
+        </tr>
+        <tr>
+          <td>Service wird als „inoffiziell autoritativ“ gelesen</td>
+          <td>Mittel</td>
+          <td>Banner „Keine amtliche Bekanntmachung“; Link zur amtlichen Quelle (ELI) auf jeder Seite.</td>
+        </tr>
+        <tr>
+          <td>Tonalität rutscht ab in politische Wertung</td>
+          <td>Niedrig</td>
+          <td>Style-Guidelines im System-Prompt explizit; kein „bewerten“, nur „beschreiben“ und „verständlich machen“.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Rechtliche Risiken</h2>
+    <ul>
+      <li><strong>Konkurrenz-Daten</strong>: Wir nutzen <em>keine</em> proprietären Daten von buzer/juris. Texte stammen aus § 5 UrhG-Quellen. Keine direkten Datenstränge sind betroffen.</li>
+      <li><strong>Spenden ohne Verein</strong>: Bei Aufkommen &gt; 256 €/Jahr (Freigrenze § 22 Nr. 3 EStG) steuerpflichtig. Steuerberater konsultieren, sobald sich das andeutet.</li>
+      <li><strong>Markennutzung</strong>: „BGB“, „StGB“ etc. sind keine geschützten Marken, Wappen/Hoheitszeichen nicht verwenden.</li>
+      <li><strong>Drittquellen-Lizenz</strong>: DIP-Daten (Phase 2) erfordern Quellenangabe; einhalten und nicht aus dem MVP übernehmen, bis Phase 2 startet.</li>
+    </ul>
+
+    <h2>Soziale / Adoption-Risiken</h2>
+    <ul>
+      <li><strong>Nutzer finden das Angebot nicht</strong> → Pfad: gezielte Communities ansprechen statt Massen-PR, Repo-Sichtbarkeit über OpenData-Netzwerke, gute SEO durch klare URL-Struktur.</li>
+      <li><strong>Spenden decken nicht die Hosting-Kosten</strong> → bei ~5 €/Monat verschmerzbar als Privatperson; Risiko gering.</li>
+      <li><strong>Burnout</strong> bei Solo-Betrieb → Pipeline so weit automatisieren, dass Wochenpflege &lt; 30 min ist. Verein/Mit-Maintainer als Fluchtoption planen.</li>
+    </ul>
+
+    <h2>Vor Phase A unbedingt klären</h2>
+    <div class="callout warn">
+      <p>Diese vier Punkte sollten vor Beginn der ersten Codezeile geprüft sein:</p>
+      <ol>
+        <li><strong>QuantLaw-Archiv-Stand</strong>: Letzter Commit, ist es noch lebendig oder muss Bootstrap aus eigenen, älteren Snapshots erfolgen?</li>
+        <li><strong>LegalDocML.de auf recht.bund.de</strong>: Stichprobe auf der <a href="https://www.recht.bund.de">recht.bund.de</a>-Seite — gibt es schon einzelne Verkündungen als XML, oder weiterhin nur PDF?</li>
+        <li><strong>Lücken-Audit</strong>: Liste „wichtige Bundesgesetze“ kuratieren (ca. 50 Stück), gegen GII-TOC matchen.</li>
+        <li><strong>Domain-Verfügbarkeit</strong>: Eine der Namensoptionen aus Phase E vorab registrieren, damit der Name nicht im Verlauf wechselt.</li>
+      </ol>
+    </div>
+
+    <h2>Bewusst aufgeschobene Themen (für später)</h2>
+    <ul>
+      <li><strong>Newsletter / E-Mail-Alerts</strong>: Bringt DSGVO-Pflichten, Double-Opt-In, Bounce-Handling. Erst, wenn Bedarf da ist und ein Verein die Verantwortung übernehmen kann. Bis dahin: RSS reicht.</li>
+      <li><strong>API-Endpoint</strong>: Das Repo selbst <em>ist</em> die API. Erst ausbauen, wenn Drittnutzer konkret danach fragen.</li>
+      <li><strong>User-Editoren oder Korrektur-Vorschläge</strong>: GitHub Issues und Pull Requests reichen für ein Repo-zentriertes Projekt.</li>
+      <li><strong>Landesrecht</strong>: 16 heterogene Quellen, mehrere Monate. Frühestens 6 Monate nach MVP, Pilot mit 1–2 Bundesländern.</li>
+      <li><strong>EU-Recht + Rechtsprechung</strong>: Eigene Pipelines, Phase 3.</li>
+      <li><strong>Multi-Maintainer-Modell</strong>: Bei Erfolg ein gemeinnütziger Verein, Aufnahme von Co-Maintainern.</li>
+      <li><strong>Volltext-Kommentare</strong>: Würde die Position als neutraler Informations-Dienst verwässern. Nicht im Plan.</li>
+    </ul>
+
+    <h2>Was im MVP NICHT verspricht werden darf</h2>
+    <ul>
+      <li>Keine Echtzeit-Verfügbarkeit (Wochenlauf, nicht stündlich).</li>
+      <li>Keine Vollständigkeit (GII-Lücken).</li>
+      <li>Keine Rechtsberatung (Disclaimer).</li>
+      <li>Kein Landesrecht.</li>
+      <li>Kein Newsletter-Versand.</li>
+      <li>Keine Garantie auf Erhalt der LLM-Erklärungen — sie können bei Modell-Update neu generiert und überschrieben werden (mit Hinweis im Commit).</li>
+    </ul>
+
+    <h2>Erfolg / Misserfolg: wann gibt man auf?</h2>
+    <p>Klare Abbruchkriterien helfen, das Projekt nicht künstlich am Leben zu halten:</p>
+    <ul>
+      <li>Wenn nach 6 Monaten Soft-Launch &lt; 100 Unique-Besucher/Monat und keine Spenden — Inhalte als Open Data stehen lassen, aktiven Betrieb einstellen.</li>
+      <li>Wenn LLM-Halluzinationen trotz aller Maßnahmen so häufig sind, dass Stichprobenprüfung &gt; 1 h/Woche braucht — entweder konservativerer Output (nur Diff-Zusammenfassung, keine Beispiele) oder Pause.</li>
+      <li>Wenn rechtliche Drohung kommt, die einen Anwalt erfordert — Inhalte vom Netz nehmen, prüfen, mit klarem Kopf entscheiden.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="phase-e.html">Phase E · Launch</a>
+      <a class="next" href="index.html">Übersicht</a>
+    </nav>
+  </main>
+</body>
+</html>

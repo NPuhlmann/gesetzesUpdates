@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase D · Frontend — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Phase D · Frontend</h1>
+      <p class="lede">Woche 4–5 — Astro-Site mit Blog, Diff-Ansicht, Suche und Filtern. Mobile First, kein Tracking.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span class="tag">Phase D</span>
+      <span>Aufwand: ~20–30 h</span>
+      <span>Abhängigkeiten: Daten + LLM-Outputs aus Phasen A–C vorhanden</span>
+    </p>
+
+    <h2>Ziel</h2>
+    <p>Eine statische Website, die alle Daten aus dem Git-Repo zugänglich macht: Wochen-Blog, Diff-Seiten, Gesetzes-Volltexte, Suche, Filter. Inhalt steht im Vordergrund, kein Tracking, mobile-tauglich, schnell.</p>
+
+    <h2>D.1 — Site-Map</h2>
+    <pre><code>/                                Blog-Index, neueste Änderungen
+/aenderungen/                    Archiv aller Wochen
+/aenderungen/2026-05-17/         Wochenübersicht
+/aenderungen/2026-05-17/bgb-312  Einzelne Änderung (Diff + Erklärung)
+/gesetz/                         Liste aller Gesetze A–Z + Filter
+/gesetz/bgb/                     Aktueller Volltext BGB
+/gesetz/bgb/historie/            Chronologische Änderungs-History
+/suche/                          Pagefind-UI
+/themen/verbraucherschutz/       Tag-basierte Listen
+/ueber/                          Über das Projekt
+/spenden/                        Donation-Optionen
+/impressum/                      Impressum
+/datenschutz/                    Datenschutzerklärung
+/disclaimer/                     KI-Disclaimer (auch in Footer)
+/feed.xml                        RSS-Feed der Wochenposts</code></pre>
+
+    <h2>D.2 — Technologiestack</h2>
+    <dl class="kv">
+      <dt>Generator</dt><dd>Astro 5+ mit Content Collections</dd>
+      <dt>Sprache</dt><dd>TypeScript für Astro-Komponenten, kein React (kein Bedarf)</dd>
+      <dt>Styling</dt><dd>Tailwind CSS, dark-mode-tauglich via <code>prefers-color-scheme</code></dd>
+      <dt>Diff-Render</dt><dd><a href="https://github.com/rtfpessoa/diff2html">diff2html</a> im Build-Step</dd>
+      <dt>Suche</dt><dd><a href="https://pagefind.app">Pagefind</a> mit deutscher Stemming-Sprache</dd>
+      <dt>Fonts</dt><dd>Lokal gehostet, kein Google Fonts (DSGVO)</dd>
+      <dt>RSS</dt><dd><code>@astrojs/rss</code></dd>
+      <dt>Statistik (optional)</dt><dd>GoatCounter, cookie-frei</dd>
+    </dl>
+
+    <h2>D.3 — Content Collections</h2>
+    <pre><code>site/src/content/
+├── gesetze/         (symlink → /gesetze)
+├── changes/         (symlink → /changes)
+└── pages/           (über/impressum/datenschutz/disclaimer/spenden)</code></pre>
+
+    <p>Definition in <code>src/content/config.ts</code>:</p>
+    <pre><code>const gesetz = defineCollection({
+  type: 'content',
+  schema: z.object({
+    abk: z.string(),
+    titel: z.string(),
+    fna: z.string().optional(),
+    ausfertigung: z.string().optional(),
+  }),
+});
+
+const change = defineCollection({
+  type: 'content',
+  schema: z.object({
+    slug: z.string(),
+    norm: z.string(),
+    gesetz_titel: z.string(),
+    aenderungs_datum: z.string(),
+    in_kraft_ab: z.string().optional(),
+    schweregrad: z.enum(['niedrig', 'mittel', 'hoch']),
+    wer_ist_betroffen: z.array(z.string()),
+    verwandte_normen: z.array(z.string()),
+    quelle_eli: z.string().url(),
+    modell: z.string(),
+    generiert_am: z.string(),
+  }),
+});</code></pre>
+
+    <h2>D.4 — Hauptseite (Blog-Index)</h2>
+    <p>Zeigt chronologisch absteigend alle Wochenposts mit:</p>
+    <ul>
+      <li>Wochendatum + Anzahl der Änderungen</li>
+      <li>Headline aus <code>overview.md</code></li>
+      <li>Erster Absatz (Excerpt)</li>
+      <li>Tag-Chips (betroffene Gesetzbücher, Themen)</li>
+    </ul>
+    <p>Filter-Bar oben (clientseitig, Tag-basiert): „BGB“, „StGB“, „Steuern“, „Datenschutz“ etc. Implementierung: einfache <code>&lt;details&gt;</code>-Toggles mit CSS-Filter, kein React nötig.</p>
+
+    <h2>D.5 — Einzelne Änderungs-Seite</h2>
+    <p>Layout (mobile zuerst, dann zwei-spaltig ab 900px):</p>
+    <pre><code>┌────────────────────────────────────────┐
+│ § 312 BGB                              │
+│ Änderung vom 12.05.2026, in Kraft ab    │
+│ 01.08.2026                              │
+│ [BGB] [Verbraucherschutz] [mittel]     │
+├────────────────────────────────────────┤
+│ Was ändert sich?                       │
+│ (LLM-Erklärung kompakt)                │
+├────────────────────────────────────────┤
+│ ┌────────────────┬────────────────┐    │
+│ │ Vorher         │ Nachher        │    │
+│ │ Diff alt       │ Diff neu       │    │
+│ │ (split view)   │                │    │
+│ └────────────────┴────────────────┘    │
+│ [Volltext zeigen] [Quelle BGBl]        │
+├────────────────────────────────────────┤
+│ Wer ist betroffen?                     │
+│ Beispiel                               │
+│ Verwandte Normen                       │
+│ Offene Fragen                          │
+├────────────────────────────────────────┤
+│ Disclaimer: keine Rechtsberatung       │
+└────────────────────────────────────────┘</code></pre>
+
+    <h3>Diff-Rendering im Build</h3>
+    <p>Astro-Integration ruft beim Build pro Änderungs-Seite einen Shell-Command auf:</p>
+    <pre><code>git diff &lt;commit-before&gt; &lt;commit-after&gt; -- gesetze/b/bgb/index.md \
+  | npx diff2html -i stdin --style side --output html \
+  &gt; .astro-cache/diff/2026-05-17/bgb-312.html</code></pre>
+    <p>Astro-Component liest das HTML-Fragment und embedded es. Caching: nur regenerieren, wenn entsprechende Commits sich ändern.</p>
+
+    <h3>Toggles (clientseitig, ohne Framework)</h3>
+    <ul>
+      <li>„Nur geänderte Absätze“ vs. „Mit Kontext“ — CSS-Klassen-Switch.</li>
+      <li>„Split view“ vs. „Inline diff“ — zwei vor-gerenderte Varianten, Tab-Switch.</li>
+      <li>„Volltext alt“, „Volltext neu“ als <code>&lt;details&gt;</code>-Element.</li>
+    </ul>
+
+    <h2>D.6 — Gesetzes-Volltext-Seite</h2>
+    <ul>
+      <li>Anker pro § (<code>#§-312</code>) für direkte Verlinkung.</li>
+      <li>Inhaltsverzeichnis links als sticky-Sidebar (Desktop), als <code>&lt;details&gt;</code> oben (Mobile).</li>
+      <li>Pro § kleines Icon „letzte Änderung“ → führt zur passenden Änderungs-Seite.</li>
+      <li>Auf jeder § -Zeile: „Diese Norm beobachten“ (Phase 2: Alert; im MVP nur statischer Link „so abonnierst du via RSS“).</li>
+    </ul>
+
+    <h2>D.7 — Historie-Seite pro Gesetz</h2>
+    <p>Build aggregiert alle <code>changes/*/*.md</code>, deren Frontmatter eine Norm aus diesem Gesetz benennt, und rendert sie als Timeline.</p>
+    <p>Format: Datum, Norm-Header, Kernaussage, Link zur Detailseite.</p>
+
+    <h2>D.8 — Suche mit Pagefind</h2>
+    <ul>
+      <li>Build-Schritt: <code>npx pagefind --site dist</code>.</li>
+      <li>Sprache <code>de</code> in <code>pagefind.yml</code> (deutsche Stemming/Stopwords).</li>
+      <li>Paragraph-granular: pro <code>&lt;section data-pagefind-body&gt;</code> ein Treffer.</li>
+      <li>Filter-Attribute via <code>data-pagefind-filter</code>: Gesetzbuch, Datum, Schweregrad.</li>
+      <li>UI: Pagefind-Default-UI mit eigenem Theming. Auf <code>/suche</code> + global im Header.</li>
+      <li><code>min-query-length=3</code> wegen Performance auf großen Indizes.</li>
+    </ul>
+
+    <h2>D.9 — RSS-Feed</h2>
+    <p>Wochenposts werden zusätzlich als RSS unter <code>/feed.xml</code> ausgespielt. Das ist die einzige „Subscription“ im MVP — datenschutzfreundlich, kein E-Mail-Verteiler, keine Pflichten.</p>
+
+    <h2>D.10 — Design-Leitplanken</h2>
+    <ul>
+      <li>Mobile first, Desktop &gt; 900px als zweispaltiges Layout.</li>
+      <li>Lesbare Typo: <code>Inter</code> oder <code>IBM Plex Sans</code> für UI, <code>IBM Plex Serif</code> für Lauftext optional.</li>
+      <li>Schwarz auf cremefarbenem Off-White, dark-mode-Variante.</li>
+      <li>Maximale Textbreite 75ch.</li>
+      <li>Kein JavaScript für Inhaltsrendering — nur für Such-UI und Tab-Toggles.</li>
+      <li>Inspiration: <a href="https://offenegesetze.de">offenegesetze.de</a> (Schlichtheit), <a href="https://news.ycombinator.com">news.ycombinator.com</a> (Informationsdichte), <a href="https://standardebooks.org">standardebooks.org</a> (Typografie für lange Lesetexte).</li>
+    </ul>
+
+    <h2>D.11 — Performance-Budget</h2>
+    <table>
+      <thead><tr><th>Metric</th><th>Ziel</th></tr></thead>
+      <tbody>
+        <tr><td>Initial HTML (Blog-Index)</td><td>&lt; 50 KB</td></tr>
+        <tr><td>JS gesamt pro Seite</td><td>&lt; 20 KB (Pagefind extra, lazy)</td></tr>
+        <tr><td>LCP auf 3G</td><td>&lt; 2,5 s</td></tr>
+        <tr><td>Pagefind-Index initial</td><td>&lt; 200 KB nachgeladen</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Deliverable D</h2>
+    <div class="callout">
+      <ul>
+        <li>Astro-Site, lokal gebaut, alle Seitentypen funktionieren.</li>
+        <li>Diff-Rendering produziert lesbare Split-Views für mind. 5 Stichproben.</li>
+        <li>Pagefind-Suche findet relevante Treffer, Filter wirken.</li>
+        <li>Mobile-Layout getestet auf realem Gerät.</li>
+        <li>Performance-Budget eingehalten (Lighthouse-Run).</li>
+        <li>Disclaimer auf jeder LLM-getragenen Seite sichtbar.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="phase-c.html">Phase C · LLM</a>
+      <a class="next" href="phase-e.html">Phase E · Launch</a>
+    </nav>
+  </main>
+</body>
+</html>

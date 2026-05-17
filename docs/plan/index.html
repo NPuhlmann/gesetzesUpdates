@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GesetzesUpdates — Planungsdokumente</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <h1>GesetzesUpdates</h1>
+      <p class="lede">Planung für einen offenen Service, der deutsche Bundesgesetze und ihre Änderungen versioniert, diff-bar und laienverständlich macht.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span>Stand: 2026-05-17</span>
+      <span>Status: Konzept</span>
+      <span>MVP-Ziel: 5–7 Wochen bis Soft-Launch</span>
+    </p>
+
+    <h2>Kontext &amp; Entscheidungen</h2>
+    <div class="card-grid">
+      <a class="card" href="vision.html">
+        <span class="num">00</span>
+        <h3>Vision &amp; Scope</h3>
+        <p>Zielgruppe, USP, MVP-Abgrenzung, Lebenszyklus-Phasen.</p>
+      </a>
+      <a class="card" href="datenquellen.html">
+        <span class="num">01</span>
+        <h3>Datenquellen</h3>
+        <p>gesetze-im-internet.de, BGBl, DIP, NeuRIS, Community-Repos.</p>
+      </a>
+      <a class="card" href="architektur.html">
+        <span class="num">02</span>
+        <h3>Architektur &amp; Stack</h3>
+        <p>Repo-Struktur, Hosting, Frontend-Stack, LLM-Strategie.</p>
+      </a>
+    </div>
+
+    <h2>Umsetzungsphasen</h2>
+    <div class="card-grid">
+      <a class="card" href="phase-a.html">
+        <span class="num">Phase A · Woche 1</span>
+        <h3>Repo &amp; Bootstrap</h3>
+        <p>Skeleton anlegen, Scraper schreiben, ~6500 Gesetze initial einspielen.</p>
+      </a>
+      <a class="card" href="phase-b.html">
+        <span class="num">Phase B · Woche 2</span>
+        <h3>Wöchentliche Pipeline</h3>
+        <p>n8n-Workflow, Diff-Erkennung, automatische Commits.</p>
+      </a>
+      <a class="card" href="phase-c.html">
+        <span class="num">Phase C · Woche 3</span>
+        <h3>LLM-Erklärungen</h3>
+        <p>Strukturierter Output, Prompt-Design, Wochen-Übersicht.</p>
+      </a>
+      <a class="card" href="phase-d.html">
+        <span class="num">Phase D · Woche 4–5</span>
+        <h3>Frontend</h3>
+        <p>Astro-Build, Diff-Rendering, Pagefind-Suche, Blog.</p>
+      </a>
+      <a class="card" href="phase-e.html">
+        <span class="num">Phase E · Woche 6</span>
+        <h3>Launch</h3>
+        <p>Deployment, Rechtliches, Spenden, Domain, Soft-Launch.</p>
+      </a>
+      <a class="card" href="risiken.html">
+        <span class="num">Querschnitt</span>
+        <h3>Risiken &amp; offene Punkte</h3>
+        <p>Watch-Items, juristische Fragen, was vor Phase A geklärt sein muss.</p>
+      </a>
+    </div>
+
+    <h2>Leitprinzipien</h2>
+    <ul>
+      <li><strong>Daten zuerst, Frontend folgt.</strong> Das Git-Repo ist das Produkt; das Frontend ist Schaufenster.</li>
+      <li><strong>Offen statt geschlossen.</strong> CC-BY-4.0 für die Aufbereitung, andere dürfen drauf bauen.</li>
+      <li><strong>Statisch statt Server.</strong> Kein Backend, kein Login, kein Tracking, keine Cookies.</li>
+      <li><strong>Eine LLM-Erklärung lebt im Git.</strong> Einmal generieren, committen, nie wieder live aufrufen.</li>
+      <li><strong>Bürger zuerst, Profi-Features später.</strong> Tonalität wie Blog, nicht wie Kommentar.</li>
+      <li><strong>Keine Rechtsberatung.</strong> Disclaimer prominent. Maßgeblich ist immer der amtliche Text.</li>
+    </ul>
+  </main>
+</body>
+</html>

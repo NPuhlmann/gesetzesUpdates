@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 · Architektur &amp; Stack — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>02 · Architektur &amp; Stack</h1>
+      <p class="lede">Repo-Struktur, Dateiformat, Hosting, LLM-Strategie und Kosten.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>System-Übersicht</h2>
+    <pre><code>┌──────────────────────────┐
+│ gesetze-im-internet.de   │  Primärquelle
+│ + recht.bund.de RSS      │  Frühwarnung
+└────────────┬─────────────┘
+             │ wöchentlich
+             ▼
+┌──────────────────────────┐
+│ n8n (eigener Server)     │  Scraping, Diff,
+│ - HTTP, Code, Git, Loop  │  LLM-Aufruf, Commit
+│ - Anthropic API Calls    │
+└────────────┬─────────────┘
+             │ git push + repository_dispatch
+             ▼
+┌──────────────────────────┐
+│ GitHub Repo (öffentlich) │  Daten + Erklärungen + Code
+└────────────┬─────────────┘
+             │ on push
+             ▼
+┌──────────────────────────┐
+│ GitHub Actions           │  Astro Build + Pagefind Index
+└────────────┬─────────────┘
+             │ deploy
+             ▼
+┌──────────────────────────┐
+│ GitHub Pages             │  statische Site
+│ + .de-Domain (CNAME)     │
+└──────────────────────────┘</code></pre>
+
+    <h2>Repo-Layout</h2>
+    <pre><code>gesetzesUpdates/
+├── README.md
+├── LICENSE-DATA              CC-BY-4.0 (Aufbereitung)
+├── LICENSE-CODE              MIT (Scraper, Site)
+├── IMPRESSUM.md
+├── DATENSCHUTZ.md
+├── DISCLAIMER.md
+├── meta/
+│   ├── index.json            Master-Index aller Gesetze
+│   └── state.json            Hashes/Etag pro Gesetz, letzter Lauf
+├── gesetze/                  Markdown, kanonisch
+│   ├── b/bgb/
+│   │   ├── index.md
+│   │   ├── meta.json
+│   │   └── anlagen/anlage-1.md
+│   ├── s/stgb/
+│   └── ... (~6500 Gesetze, geshardt nach 1. Buchstabe)
+├── _source/                  Original-XML, archiviert (für Reproduzierbarkeit)
+│   └── bgb/2026-05-17.xml
+├── changes/                  LLM-Outputs + Wochenposts
+│   └── 2026-05-17/
+│       ├── overview.md       Wochenpost (redaktionell)
+│       ├── bgb-312.md        Einzelne LLM-Erklärung pro Norm
+│       ├── stgb-184k.md
+│       └── _meta.json
+├── tools/                    Python-Pipeline
+│   ├── scraper.py
+│   ├── xml_to_md.py
+│   ├── diff_normalize.py
+│   ├── llm_explain.py
+│   └── tests/
+├── n8n/                      exportierte n8n-Workflows als JSON
+│   └── weekly-scrape.json
+├── site/                     Astro-Frontend
+│   ├── astro.config.mjs
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   └── styles/
+│   └── package.json
+└── .github/workflows/
+    └── build.yml             Astro build + Pages deploy</code></pre>
+
+    <h2>Datei-Format-Entscheidung</h2>
+    <dl class="kv">
+      <dt>Kanonisch</dt><dd>Markdown — diffbar, lesbar, gut renderbar.</dd>
+      <dt>Archiv</dt><dd>Original-XML in <code>_source/</code> für Reproduzierbarkeit.</dd>
+      <dt>Konvention</dt>
+      <dd>
+        <code>#</code> Gesetz, <code>##</code> Buch/Abschnitt, <code>###</code> §/Art.<br>
+        Absätze <code>(1)</code>, <code>(2)</code> — <strong>ein Absatz pro Zeile</strong>, Leerzeile dazwischen.<br>
+        Sätze NICHT umbrechen (sonst Diff-Lärm bei Kommaverschiebungen).
+      </dd>
+      <dt>Anlagen</dt><dd>Eigene MD-Dateien unter <code>anlagen/</code>, Bilder/PDF binär.</dd>
+      <dt>Metadaten</dt>
+      <dd><code>meta.json</code> für Stammdaten (Abkürzung, Titel, FNA, Ausfertigungsdatum). Frontmatter <em>nicht</em> verwenden — würde bei jedem Lauf rauschen.</dd>
+    </dl>
+
+    <h2>Commit-Strategie</h2>
+    <p>Feingranular committen, dann pro BGBl-Ausgabe mergen.</p>
+    <pre><code>* Merge: BGBl 2026 I Nr. 42 vom 12.05.2026
+|\
+| * bgb: §§ 312, 312a geändert (Art. 1 ÄndG Verbraucherrecht)
+| * stgb: § 184k neu eingefügt (Art. 2)
+| * betrvg: Anlage 1 ersetzt (Art. 3)
+|/</code></pre>
+    <p>Vorteil: <code>git log gesetze/b/bgb/index.md</code> liefert die saubere History eines Gesetzes;
+       <code>git log --merges</code> liefert die zeitliche BGBl-Achse für den Blog.</p>
+
+    <h2>LLM-Output: zentral nach Datum</h2>
+    <p>Statt LLM-Erklärungen neben das Gesetz zu legen, leben sie unter <code>changes/YYYY-MM-DD/</code>.</p>
+    <ul>
+      <li><strong>Pro:</strong> Wochenpost = Verzeichnis-Inhalt. Trennung von kanonischem Gesetzestext und KI-Aufbereitung. Korrekturen am LLM-Output ändern nicht die Gesetzes-History.</li>
+      <li><strong>Contra:</strong> „Alle Änderungen an § 312 BGB“ nicht direkt aus Dateibaum sichtbar — wird per Build-Index gelöst.</li>
+    </ul>
+
+    <h2>Stack-Empfehlung</h2>
+    <table>
+      <thead><tr><th>Layer</th><th>Tool</th><th>Begründung</th></tr></thead>
+      <tbody>
+        <tr><td>Pipeline-Orchestrierung</td><td>n8n (selbst gehostet)</td><td>Cron, retries, API-Keys lokal, visuell editierbar</td></tr>
+        <tr><td>Parser / Konverter</td><td>Python (lxml, mistune)</td><td>Reife XML-Tools, gut testbar; Logik aus <code>bundestag/gesetze</code> übernehmbar</td></tr>
+        <tr><td>LLM</td><td>Claude Haiku 4.5 (Default), Sonnet 4.6 (heuristisch)</td><td>Gute Deutsch-Qualität, günstig, Prompt Caching, strukturierter JSON-Output</td></tr>
+        <tr><td>Versionierung</td><td>Git + GitHub</td><td>Inhärentes Diff, kostenloses Public-Repo-Hosting, kein Datei-Limit auf Pages</td></tr>
+        <tr><td>Frontend-Generator</td><td>Astro</td><td>Content Collections passen zu MD-Daten, Islands für Diff-Toggle, gute SEO-Defaults</td></tr>
+        <tr><td>Diff-Rendering</td><td>diff2html (Build-Step)</td><td>Side-by-Side-HTML aus <code>git diff</code></td></tr>
+        <tr><td>Suche</td><td>Pagefind</td><td>Statisch, skaliert &gt; 30 000 Seiten, paragraph-granular</td></tr>
+        <tr><td>Hosting</td><td>GitHub Pages</td><td>Kein Datei-Limit, kostenlos, kein Vendor-Risiko</td></tr>
+        <tr><td>CI</td><td>GitHub Actions (Public Repo = gratis)</td><td>Native Pages-Integration</td></tr>
+        <tr><td>Statistik (optional)</td><td>GoatCounter</td><td>Cookie-frei, DSGVO-konform, kein Banner nötig</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Hosting-Entscheidung im Detail</h2>
+    <div class="callout">
+      <p><strong>GitHub Pages</strong> ist der pragmatischste Default: keine harte Datei-Obergrenze (Cloudflare Pages hat 20 000), 100 GB/Monat Soft-Bandbreite, Spenden-Buttons unproblematisch (Vercel Hobby ist hier in der Grauzone), keine Vendor-Pricing-Risiken.</p>
+      <p>Bei &gt; 1 GB Repo-Größe (nach ~15 Jahren) auf Cloudflare Pages umziehen — Detail-Seiten dann clientseitig aus JSON-Chunks rendern, um das 20k-File-Limit zu umgehen.</p>
+    </div>
+
+    <h2>LLM-Strategie</h2>
+    <dl class="kv">
+      <dt>Default-Modell</dt><dd>Claude Haiku 4.5 — ausreichend für Standard-Diff-Zusammenfassung.</dd>
+      <dt>Eskalation</dt>
+      <dd>Sonnet 4.6 bei: Diff &gt; 2000 Zeichen ODER Norm aus „Top-30-Wichtig“-Liste (BGB, StGB, GG, AO, EStG, SGB I–XII, BImSchG, GwG, DSGVO-Anpassungsgesetzen).</dd>
+      <dt>Output</dt>
+      <dd>Striktes JSON-Schema: <code>kernaussage</code>, <code>was_aendert_sich</code>, <code>wer_ist_betroffen</code>, <code>praktisches_beispiel</code>, <code>in_kraft_ab</code>, <code>verwandte_normen</code>, <code>unsicherheiten</code>. Disclaimer ist Frontend-Boilerplate, nicht LLM-Generat.</dd>
+      <dt>Caching</dt><dd>Prompt Caching auf System-Prompt + Norm-Volltext. Diff variabel im User-Turn.</dd>
+      <dt>Persistenz</dt><dd>JSON-Output in <code>changes/YYYY-MM-DD/&lt;slug&gt;.md</code> (Frontmatter + Markdown-Rendering der Felder).</dd>
+    </dl>
+
+    <h2>Realistische Kosten</h2>
+    <table>
+      <thead><tr><th>Posten</th><th>&lt; 1k User/Monat</th><th>~10k User/Monat</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub Pages</td><td>0 €</td><td>0 €</td></tr>
+        <tr><td>Domain (.de)</td><td>~1 €/Monat</td><td>~1 €/Monat</td></tr>
+        <tr><td>LLM (Haiku + selektiv Sonnet)</td><td>3–8 €</td><td>3–8 € (User-unabhängig)</td></tr>
+        <tr><td>n8n-Server</td><td>(vorhanden)</td><td>(vorhanden)</td></tr>
+        <tr><td>GitHub Actions</td><td>0 €</td><td>0 €</td></tr>
+        <tr><td>Pagefind, Astro</td><td>0 €</td><td>0 €</td></tr>
+        <tr><td><strong>Summe</strong></td><td><strong>~5 €/Monat</strong></td><td><strong>~5 €/Monat</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Skalierungs-Annahmen</h2>
+    <ul>
+      <li>Repo-Größe nach 5 Jahren: ~400–600 MB (Daten + Deltas). GitHub-Soft-Limit 1 GB nicht relevant.</li>
+      <li>Frontend-Seiten: aktueller Gesetzes-Stand (6500) + Historie-Indexseiten (6500) + Diff-Seiten (~50/Woche × 5 Jahre = 13 000) ≈ <strong>30 000 statische Pages</strong>. Astro baut das in 2–5 min, Hugo schneller.</li>
+      <li>Pagefind-Index für 30 000 Seiten: ~1–3 MB Initial-Load, paragraph-granular durch Index-Chunks lädt nur Relevantes.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="datenquellen.html">01 · Datenquellen</a>
+      <a class="next" href="phase-a.html">Phase A · Repo &amp; Bootstrap</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase C · LLM-Erklärungen — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Phase C · LLM-Erklärungen</h1>
+      <p class="lede">Woche 3 — pro Änderung wird einmal eine strukturierte, laienverständliche Erklärung erzeugt und in Git committet.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span class="tag">Phase C</span>
+      <span>Aufwand: ~8–10 h</span>
+      <span>Abhängigkeiten: Phase B liefert change_events</span>
+    </p>
+
+    <h2>Ziel</h2>
+    <p>Jede erkannte Norm-Änderung bekommt eine maschinell generierte, redaktionell aufbereitete Erklärung. Output ist striktes JSON, gerendert als Markdown, ergänzt um eine automatisch generierte redaktionelle Wochenübersicht.</p>
+
+    <h2>C.1 — Output-Schema (JSON)</h2>
+    <pre><code>{
+  "slug": "bgb-312",
+  "norm": "§ 312 BGB",
+  "gesetz_titel": "Bürgerliches Gesetzbuch",
+  "aenderungs_datum": "2026-05-12",
+  "quelle_eli": "https://www.recht.bund.de/eli/bund/BGBl-1/2026/42/...",
+  "kernaussage": "Verbraucher müssen bei Online-Verträgen aktiv bestätigen, dass der Vertrag kostenpflichtig ist.",
+  "was_aendert_sich": "Bislang reichte ein Klick auf einen Bestell-Button. Künftig muss die Schaltfläche eindeutig 'kostenpflichtig bestellen' beschriftet sein, und der Anbieter muss vorher die wesentlichen Vertragsmerkmale klar darstellen.",
+  "wer_ist_betroffen": ["Verbraucher", "Online-Händler", "Plattformbetreiber"],
+  "praktisches_beispiel": "Bei einem Streaming-Abo muss der Button künftig 'Abo kostenpflichtig abschließen' heißen — 'Anmelden' oder 'Weiter' reicht nicht mehr.",
+  "in_kraft_ab": "2026-08-01",
+  "verwandte_normen": ["§ 312j BGB", "§ 5a UWG"],
+  "unsicherheiten": ["Auslegung 'eindeutig erkennbar' bei Mobilgeräten noch offen — Rechtsprechung steht aus."],
+  "schweregrad": "mittel",
+  "modell": "claude-haiku-4-5",
+  "generiert_am": "2026-05-17T03:42:00Z"
+}</code></pre>
+    <p>Striktes JSON-Schema, validiert vor dem Commit. Bei Validierungsfehler: 1× Retry, dann <code>generiert_am: null</code> und Flag in <code>meta/llm-errors.json</code>.</p>
+
+    <h2>C.2 — Prompt-Aufbau</h2>
+    <h3>System-Prompt (cacheable)</h3>
+    <pre><code>Du bist Redakteur für ein deutschsprachiges Portal, das Änderungen
+an Bundesgesetzen für interessierte Bürger erklärt.
+
+Deine Aufgaben:
+- Knapp, klar, ohne Juristendeutsch zusammenfassen.
+- Konkrete Beispiele aus dem Alltag geben.
+- Nie behaupten, dass etwas Rechtsberatung sei.
+- Wenn etwas unklar ist, ehrlich benennen.
+
+Stilrichtlinien:
+- Maximal drei Sätze pro Feld.
+- Aktive Sprache, keine Floskeln ("im Zuge der Reform" → "ab August 2026").
+- Verbots-/Pflicht-Sprache nur wenn das Gesetz sie hergibt.
+
+Output ausschließlich als JSON nach diesem Schema:
+&lt;json schema hier&gt;</code></pre>
+
+    <h3>User-Prompt (variabel pro Änderung)</h3>
+    <pre><code>Norm: § 312 BGB
+Gesetz: Bürgerliches Gesetzbuch
+Quelle der Änderung: BGBl 2026 I Nr. 42
+
+Alter Wortlaut:
+&lt;volltext vorher&gt;
+
+Neuer Wortlaut:
+&lt;volltext nachher&gt;
+
+Diff (unified):
+&lt;git diff output&gt;
+
+Ändert über Inhalt: ja/nein/strittig?
+Erzeuge die JSON-Erklärung.</code></pre>
+
+    <h3>Caching-Strategie</h3>
+    <ul>
+      <li>System-Prompt cachen (Anthropic Prompt Caching, TTL 5 min — Wochenlauf nutzt Cache pro Batch).</li>
+      <li>Bei langen Normen (z. B. BGB-Buch): den Norm-Volltext zusätzlich cachen.</li>
+      <li>Erwartete Ersparnis bei wöchentlichem Batch: ~70 % auf Input-Tokens.</li>
+    </ul>
+
+    <h2>C.3 — Modell-Wahl</h2>
+    <table>
+      <thead>
+        <tr><th>Modell</th><th>Wann</th><th>Begründung</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Claude Haiku 4.5</td>
+          <td>Default</td>
+          <td>Ausreichend für 80 % der Änderungen, sehr günstig, gute Deutsch-Qualität.</td>
+        </tr>
+        <tr>
+          <td>Claude Sonnet 4.6</td>
+          <td>Heuristisch eskaliert</td>
+          <td>Wenn Diff &gt; 2000 Zeichen ODER Norm aus „Top-30-Wichtig“-Liste ODER mehr als 3 <code>verwandte_normen</code> erwartet (Pre-Check via Haiku).</td>
+        </tr>
+        <tr>
+          <td>Fallback / Vergleich</td>
+          <td>Spätere Evaluation</td>
+          <td>Bei nennenswerten Halluzinationen: Gemini Flash oder GPT-4o-mini als Zweitmeinung erwägen.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Eskalations-Liste „Top-30-Wichtig“ (Beispiel)</h3>
+    <p>BGB, StGB, GG, AO, EStG, UStG, GewStG, KStG, SGB I–XII, ZPO, StPO, GmbHG, AktG, HGB, BetrVG, UWG, GWB, BDSG, BImSchG, WHG, BauGB, BNatSchG, TKG, TMG, KrWG, ChemG, ArbZG.</p>
+
+    <h2>C.4 — Datei-Layout</h2>
+    <pre><code>changes/2026-05-17/
+├── _meta.json             Maschinen-Index der Woche
+├── overview.md            Redaktioneller Wochenpost
+├── bgb-312.md             Pro Änderung eine Datei
+├── stgb-184k.md
+└── betrvg-anlage-1.md</code></pre>
+
+    <p>Jede Einzeldatei: Frontmatter mit dem JSON, gefolgt von einer gerenderten Markdown-Darstellung — gerendert in Phase D vom Astro-Build oder vor-gerendert beim Commit.</p>
+
+    <h3>Beispiel bgb-312.md</h3>
+    <pre><code>---
+slug: bgb-312
+norm: "§ 312 BGB"
+gesetz_titel: "Bürgerliches Gesetzbuch"
+aenderungs_datum: 2026-05-12
+in_kraft_ab: 2026-08-01
+schweregrad: mittel
+wer_ist_betroffen: [Verbraucher, Online-Händler, Plattformbetreiber]
+verwandte_normen: ["§ 312j BGB", "§ 5a UWG"]
+quelle_eli: "https://www.recht.bund.de/eli/bund/BGBl-1/2026/42/..."
+modell: claude-haiku-4-5
+generiert_am: 2026-05-17T03:42:00Z
+---
+
+## Was ändert sich?
+
+Bislang reichte ein Klick … (Volltext)
+
+## Beispiel
+
+Bei einem Streaming-Abo … (Volltext)
+
+## Wer ist betroffen?
+
+- Verbraucher
+- Online-Händler
+- Plattformbetreiber
+
+## Offene Fragen
+
+- Auslegung "eindeutig erkennbar" bei Mobilgeräten noch offen — Rechtsprechung steht aus.
+
+---
+
+*Automatisch generierte Erklärung. Keine Rechtsberatung. Maßgeblich ist der amtliche Text:
+[ELI-Quelle](https://www.recht.bund.de/eli/bund/BGBl-1/2026/42/...).*</code></pre>
+
+    <h2>C.5 — Wochen-Übersicht <code>overview.md</code></h2>
+    <p>Aus allen Einzel-JSONs der Woche generiert eine zweite LLM-Stufe einen kuratierten Blog-Post (~300 Wörter):</p>
+    <ul>
+      <li>Eingang: alle <code>_meta.json</code>-Einträge.</li>
+      <li>Output: Frontmatter (Titel, Datum, Schlagworte, Gesetzbücher) + Fließtext.</li>
+      <li>Strukturvorschlag: ein einleitender Satz, dann die 2–3 wichtigsten Änderungen ausführlicher, danach Stichpunkte für den Rest.</li>
+      <li>Verlinkungen auf die Einzelseiten via relativen Anker.</li>
+    </ul>
+
+    <h2>C.6 — Qualitätssicherung</h2>
+    <h3>Automatisiert</h3>
+    <ul>
+      <li>JSON-Schema-Validation vor Commit.</li>
+      <li>Heuristik: keine erfundenen Norm-Nummern. <code>verwandte_normen</code> abgleichen gegen Liste existierender Normen im Repo. Fail → Regenerieren.</li>
+      <li>Datum-Plausibilität: <code>in_kraft_ab</code> liegt zwischen heute und +5 Jahren.</li>
+    </ul>
+
+    <h3>Manuell (für die ersten 4 Wochen)</h3>
+    <ul>
+      <li>Stichprobenprüfung: 5 Erklärungen pro Woche gegenlesen.</li>
+      <li>Fehler-Log in <code>meta/llm-review.md</code> führen.</li>
+      <li>Nach 4 Wochen Auswertung: Modell-Wechsel, Prompt-Verbesserungen, Eskalations-Schwelle anpassen.</li>
+    </ul>
+
+    <h2>C.7 — Reproduzierbarkeit</h2>
+    <ul>
+      <li>Modell-ID, Generierungsdatum und Prompt-Version werden im Frontmatter mit committet.</li>
+      <li>Prompt-Versionen versioniert in <code>tools/llm/prompts/v1-system.txt</code> etc.</li>
+      <li>Bei Prompt-Update kein massenhaftes Re-Generieren — nur für neue Änderungen.</li>
+    </ul>
+
+    <h2>C.8 — Kostenrechnung</h2>
+    <p>Annahme: 50 Änderungen pro Woche, ~8k Token Input, ~1.500 Token Output pro Änderung.</p>
+    <table>
+      <thead><tr><th>Modell</th><th>Wochenkosten (bei Standardmix)</th><th>Bei selektivem Sonnet (~20 %)</th></tr></thead>
+      <tbody>
+        <tr><td>Haiku 4.5</td><td>~$0,78</td><td>—</td></tr>
+        <tr><td>Sonnet 4.6</td><td>~$2,33</td><td>~$0,47 für die teuren 20 %</td></tr>
+        <tr><td>Mix (80 % Haiku / 20 % Sonnet)</td><td>—</td><td><strong>~$1,15</strong></td></tr>
+      </tbody>
+    </table>
+    <p>Mit Prompt Caching nochmal -50 bis -90 % auf den Input-Anteil. Realistisch &lt; 5 €/Monat.</p>
+
+    <h2>Deliverable C</h2>
+    <div class="callout">
+      <ul>
+        <li><code>tools/llm/explain.py</code> mit JSON-Schema-Validation.</li>
+        <li>Prompt-Dateien versioniert in <code>tools/llm/prompts/</code>.</li>
+        <li>n8n-Integration: LLM-Stufe zwischen Diff-Erkennung und Commit.</li>
+        <li>Wochenübersicht-Generator funktionsfähig.</li>
+        <li>Eine Beispielwoche im Repo, manuell gegengelesen, ohne sachliche Fehler.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="phase-b.html">Phase B · Pipeline</a>
+      <a class="next" href="phase-d.html">Phase D · Frontend</a>
+    </nav>
+  </main>
+</body>
+</html>

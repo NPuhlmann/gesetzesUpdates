@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00 · Vision &amp; Scope — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>00 · Vision &amp; Scope</h1>
+      <p class="lede">Was wir bauen, für wen, in welcher Reihenfolge — und was bewusst nicht.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>Produktidee in einem Absatz</h2>
+    <p>
+      Ein offener, kostenloser Service, der deutsche Bundesgesetze als versionierte Git-Texte hält. Jede
+      Änderung erscheint als visualisiertes Diff (Split-View alt/neu) zusammen mit einer
+      automatisch erzeugten, laienverständlichen Erklärung. Die Hauptseite ist ein Blog, der jede
+      Woche zeigt, was sich verändert hat. Suche und Filter erschließen die Tiefe; die Daten selbst
+      sind öffentliches Gut und liegen unter CC-BY-4.0 in einem öffentlichen Repository, sodass sie
+      Dritte weiterverwenden können.
+    </p>
+
+    <h2>Zielgruppe</h2>
+    <p><strong>Primär:</strong> Interessierte Bürger ohne juristische Vorbildung. Tonalität: Blog/Journalismus.</p>
+    <p><strong>Sekundär (später):</strong> Anwälte, Compliance-Verantwortliche, Journalisten, Verwaltung.</p>
+    <p>
+      Konsequenz: Erklärungen müssen verständlich, knapp und beispielhaft sein. Profi-Features wie
+      Cross-Reference-Graph, Norm-spezifische Alerts, BibTex-Export folgen in Phase 2.
+    </p>
+
+    <h2>USP gegen vorhandene Angebote</h2>
+    <p>
+      <a href="https://www.buzer.de">buzer.de</a> ist die De-facto-Referenz für Synopsen seit ~2006 —
+      vollständig, aber technisch und visuell veraltet. Kommerzielle Vollangebote (juris, Beck-online,
+      Wolters Kluwer) sind hinter Paywalls.
+    </p>
+    <p>Differenzierung:</p>
+    <ul>
+      <li><strong>Moderne Diff-UX für Bürger</strong> — mobile-tauglich, lesbar, mit prominenter Erklärung.</li>
+      <li><strong>Offene Daten als Plattform</strong> — Repo unter CC-BY-4.0; Dritte können Bots, Newsletter, Wissenschaft drauf aufsetzen.</li>
+      <li>(Phase 2) <strong>Verknüpfung Verfahren ↔ Norm</strong> — zeigt, welche Drucksache aktuell zu einer Norm läuft.</li>
+    </ul>
+
+    <h2>MVP-Scope (Phase 1)</h2>
+    <dl class="kv">
+      <dt>Ebene</dt><dd>Nur Bundesgesetze und ‑verordnungen (~6500 Texte).</dd>
+      <dt>Quelle</dt><dd>gesetze-im-internet.de als Primärquelle, recht.bund.de als Frühwarnung.</dd>
+      <dt>Update</dt><dd>Wöchentlicher automatischer Scan (Sonntag 03:00).</dd>
+      <dt>Lebenszyklus</dt><dd>Geltendes Recht + dessen Änderungen (Verkündungen im BGBl).</dd>
+      <dt>LLM-Output</dt><dd>Pro Änderung 1× generieren, strukturiert in Git committen.</dd>
+      <dt>Frontend</dt><dd>Statische Site, kein Login, kein Tracking. Blog + Diff-Seiten + Suche.</dd>
+      <dt>Monetarisierung</dt><dd>Spenden über Liberapay, GitHub Sponsors, Ko-fi. Keine Werbung.</dd>
+    </dl>
+
+    <h2>Phasenmodell</h2>
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Inhalt</th><th>Quelle</th><th>Wann</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1 (MVP)</td>
+          <td>Geltendes Bundesrecht + Diffs + LLM-Erklärungen</td>
+          <td>gesetze-im-internet.de, BGBl-RSS</td>
+          <td>Sofort, 5–7 Wochen bis Launch</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Gesetzgebungsverfahren (BT/BR-Drucksachen, Lesungen)</td>
+          <td>DIP-API</td>
+          <td>Nach MVP, wenn Pipeline stabil</td>
+        </tr>
+        <tr>
+          <td>3a</td>
+          <td>EU-Gesetzgebung mit DE-Relevanz</td>
+          <td>EUR-Lex</td>
+          <td>Nach Phase 2</td>
+        </tr>
+        <tr>
+          <td>3b</td>
+          <td>Rechtsprechung (BVerfG, BGH)</td>
+          <td>NeuRIS / rechtsinformationen.bund.de (sobald produktiv)</td>
+          <td>Nach Phase 2</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Landesrecht — pilotweise 1–2 Bundesländer, dann breit</td>
+          <td>Landesportale, sehr heterogen</td>
+          <td>Frühestens 6 Monate nach MVP</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Bewusst nicht im MVP</h2>
+    <ul>
+      <li>Keine User-Accounts, kein Login, keine Alerts/Newsletter (E-Mail bringt DSGVO-Pflichten).</li>
+      <li>Keine Volltext-Kommentare oder Diskussionen.</li>
+      <li>Kein Editor / keine User-Beiträge.</li>
+      <li>Kein API-Endpoint — das Repo selbst <em>ist</em> die API.</li>
+      <li>Keine Landesgesetze (16 heterogene Quellen, mehrere Monate Mehraufwand).</li>
+      <li>Keine maschinelle Auswirkungs-Analyse mit Anspruch auf Vollständigkeit — LLM-Output ist Hinweis, keine Beratung.</li>
+    </ul>
+
+    <h2>Rechtsform-Fahrplan</h2>
+    <p>
+      Start als <strong>Privatperson</strong>: Impressum mit Privatadresse (oder c/o-Adresse),
+      Spenden als sonstige Einkünfte. Bei nennenswertem Spendenaufkommen (&gt; einige hundert Euro
+      pro Jahr) <strong>Gewerbe anmelden</strong> oder direkt <strong>gemeinnützigen Verein
+      gründen</strong>. Erst dann Steuerbegünstigung für Spender und betterplace.org-Eignung.
+    </p>
+
+    <h2>Erfolgsmessung (Soft, nicht KPI-getrieben)</h2>
+    <ul>
+      <li><strong>Funktionale Schwelle:</strong> Wochenpipeline läuft 4 Wochen unfallfrei ohne Eingriff.</li>
+      <li><strong>Inhaltliche Schwelle:</strong> 90 % der LLM-Erklärungen ohne sachliche Fehler bei Stichprobenprüfung.</li>
+      <li><strong>Soziale Schwelle:</strong> 1000 Unique-Besucher in der ersten Monatswoche; mind. ein externer Link (Reddit, Mastodon, Medium).</li>
+      <li><strong>Finanzielle Schwelle:</strong> Hosting + Domain (~70 €/Jahr) durch Spenden gedeckt im ersten Halbjahr.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="index.html">Übersicht</a>
+      <a class="next" href="datenquellen.html">01 · Datenquellen</a>
+    </nav>
+  </main>
+</body>
+</html>

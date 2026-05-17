@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase E · Launch — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>Phase E · Launch</h1>
+      <p class="lede">Woche 6 — Deployment, Rechtliches, Spenden, Domain, Soft-Launch.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="meta">
+      <span class="tag">Phase E</span>
+      <span>Aufwand: ~10–15 h</span>
+      <span>Abhängigkeiten: Phase D fertig, Pipeline läuft</span>
+    </p>
+
+    <h2>Ziel</h2>
+    <p>Public Soft-Launch unter eigener Domain mit allen rechtlichen Pflichtseiten, Spenden-Buttons, automatisiertem Deployment. Bekanntmachung gezielt in Communities, die kritisches Feedback liefern.</p>
+
+    <h2>E.1 — Deployment</h2>
+    <h3>GitHub Actions Workflow</h3>
+    <pre><code>name: build-and-deploy
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [data-updated]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0           # full history for git diff
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        working-directory: site
+      - run: npm run build
+        working-directory: site
+      - run: npx pagefind --site site/dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+      - uses: actions/deploy-pages@v4</code></pre>
+    <p>Trigger: bei <code>git push</code> auf main UND wenn n8n nach erfolgreichem Daten-Update <code>repository_dispatch</code> sendet.</p>
+
+    <h3>Build-Caching</h3>
+    <ul>
+      <li>Astro Content Cache: <code>node_modules/.astro/</code> via Actions-Cache persistieren.</li>
+      <li>diff2html-Outputs in <code>.astro-cache/diff/</code> nur regenerieren, wenn Commits sich ändern.</li>
+      <li>Pagefind-Index wird jedes Mal neu gebaut (schnell genug).</li>
+    </ul>
+
+    <h2>E.2 — Domain</h2>
+    <h3>Vorschläge (vor Reservierung Verfügbarkeit prüfen)</h3>
+    <ul>
+      <li><code>gesetzeswandel.de</code></li>
+      <li><code>gesetzes-radar.de</code></li>
+      <li><code>paragraph-update.de</code></li>
+      <li><code>rechtspuls.de</code></li>
+      <li><code>gesetzespuls.de</code></li>
+      <li><code>normdiff.de</code> (für Profi-Fokus später)</li>
+      <li><code>gesetze-aktuell.de</code></li>
+    </ul>
+    <h3>Setup</h3>
+    <ul>
+      <li>Registrar: INWX, netcup oder Hetzner (~10 €/Jahr für <code>.de</code>).</li>
+      <li>DNS: <code>CNAME</code> auf <code>&lt;user&gt;.github.io</code> + Apex via <code>ALIAS</code>/<code>A</code> auf die GitHub-IPs.</li>
+      <li>HTTPS: automatisch via GitHub Pages (Let's Encrypt).</li>
+      <li>WHOIS-Privacy beachten (DENIC veröffentlicht teils Halterdaten).</li>
+    </ul>
+
+    <h2>E.3 — Pflichttexte</h2>
+    <h3>Impressum</h3>
+    <ul>
+      <li>Rechtsgrundlage: § 5 DDG (vormals TMG).</li>
+      <li>Inhalt: Vor- und Nachname, ladungsfähige Anschrift (Privatadresse oder anwaltliche c/o-Adresse), E-Mail, Telefon (optional, nicht zwingend).</li>
+      <li>Von jeder Seite per einem Klick erreichbar (Footer-Link).</li>
+      <li>Hinweis nach § 18 MStV nicht nötig (kein journalistisch-redaktioneller Inhalt im engen Sinn — aber bei Blog-Charakter abwägen, lieber V.i.S.d.P. nennen).</li>
+    </ul>
+
+    <h3>Datenschutzerklärung</h3>
+    <ul>
+      <li>Vorlage z. B. von <a href="https://datenschutz-generator.de">datenschutz-generator.de</a> erzeugen lassen.</li>
+      <li>Konkret zu nennen: Hoster GitHub Pages (US-Sub, IP-Verarbeitung in Logs), AV-Vertrag GitHub DPA verlinken.</li>
+      <li>Kein Cookie-Banner nötig (TTDSG), wenn wirklich keine Cookies/Tracking laufen — sicherstellen: keine Google Fonts vom CDN, keine externen Embeds.</li>
+      <li>Wenn GoatCounter eingesetzt: in Datenschutzerklärung beschreiben.</li>
+      <li>Spenden-Plattformen verlinken: jede mit Datenschutzhinweis verlinken (User-Klick = Drittanbieter-Daten erst dort).</li>
+    </ul>
+
+    <h3>Disclaimer (KI-Inhalte + Rechtsberatungs-Ausschluss)</h3>
+    <p>Auf eigener Seite <code>/disclaimer/</code> und neben jeder LLM-Erklärung als Footer-Block:</p>
+    <pre><code>Die Erklärungen, Beispiele und Auswirkungs-Hinweise auf dieser Seite
+werden automatisch durch ein Sprachmodell erzeugt. Sie können Fehler
+enthalten und stellen keine Rechtsberatung dar. Maßgeblich ist
+ausschließlich der amtliche Gesetzestext, der im Bundesgesetzblatt
+verkündet wurde.
+
+Diese Seite ist keine amtliche Bekanntmachung. Für rechtsverbindliche
+Auskünfte wenden Sie sich an eine zugelassene Rechtsberatung oder die
+zuständige Behörde.</code></pre>
+
+    <h3>Lizenzhinweis im Footer</h3>
+    <ul>
+      <li>„Gesetzestexte: amtliche Werke (§ 5 UrhG, gemeinfrei).“</li>
+      <li>„Aufbereitung und Erklärungen: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC-BY-4.0</a>.“</li>
+      <li>„Code: MIT.“</li>
+      <li>Link zum Repo.</li>
+    </ul>
+
+    <h2>E.4 — Spenden</h2>
+    <h3>Plattform-Mix</h3>
+    <table>
+      <thead><tr><th>Plattform</th><th>Fee</th><th>Datenschutz</th></tr></thead>
+      <tbody>
+        <tr><td>Liberapay</td><td>0 % Plattform, Zahlungs-Fee separat</td><td>Sehr gut, EU/NGO</td></tr>
+        <tr><td>GitHub Sponsors</td><td>0 % (GitHub übernimmt)</td><td>Sehr gut, W-8BEN nötig</td></tr>
+        <tr><td>Ko-fi</td><td>0 % auf Tips</td><td>Mittel, US-Firma</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Einbindung</h3>
+    <ul>
+      <li>Drei statische Links auf <code>/spenden/</code>, keine JavaScript-Widgets, keine Iframes (würden Tracking laden).</li>
+      <li>Auf <code>/spenden/</code> erklären: was die Hostingkosten konkret sind (~70 €/Jahr Domain + LLM), Status („gerade selbstgetragen“), Ausblick (gGmbH/Verein bei Wachstum).</li>
+      <li>Keine Spenden-Pop-ups, keine „nag bars“.</li>
+    </ul>
+
+    <h2>E.5 — Statistik (optional, datenschutzfreundlich)</h2>
+    <p>Empfehlung: <a href="https://www.goatcounter.com">GoatCounter</a></p>
+    <ul>
+      <li>Cookie-frei, keine personenbezogenen Daten.</li>
+      <li>Free Tier für nicht-kommerzielle Sites.</li>
+      <li>In Datenschutzerklärung beschreiben.</li>
+      <li>Selbsthosting via Plausible möglich, mehr Aufwand.</li>
+    </ul>
+
+    <h2>E.6 — Steuern und Rechtsform</h2>
+    <p>Start als Privatperson:</p>
+    <ul>
+      <li>Spenden sind <strong>steuerpflichtige sonstige Einkünfte</strong> (§ 22 EStG), wenn nicht in Verein/gGmbH-Form gefasst.</li>
+      <li>Freigrenze § 22 Nr. 3 EStG: 256 €/Jahr — darunter steuerfrei.</li>
+      <li>Bei höheren Beträgen Gewerbe anmelden prüfen (Kleinunternehmer § 19 UStG bis 22.000 € Vorjahresumsatz).</li>
+      <li>Bei wirtschaftlicher Verstetigung: <strong>gemeinnützigen Verein gründen</strong> (mind. 7 Mitglieder, Satzung mit gemeinnützigem Zweck — „Bildung“ und „Förderung des demokratischen Staatswesens“ tragen). Vorteil: Steuerfreiheit + Spendenbescheinigungen + betterplace.org-Eignung.</li>
+    </ul>
+    <div class="callout warn">
+      Das ist keine Steuerberatung. Vor nennenswertem Spendenaufkommen mit einem Steuerberater sprechen.
+    </div>
+
+    <h2>E.7 — Soft-Launch</h2>
+    <h3>Vorbereitung</h3>
+    <ul>
+      <li>Inhaltlicher Bestand: mind. 2 Wochen mit echten Änderungen + Erklärungen live.</li>
+      <li>Privater Test mit 3–5 Vertrauensleuten (Bürger + 1–2 mit Jura-Hintergrund).</li>
+      <li>Feedback einarbeiten, dann öffentlich gehen.</li>
+    </ul>
+
+    <h3>Bekanntmachung (zielgerichtet)</h3>
+    <ul>
+      <li>Mastodon: über die Anwalts- und OpenData-Community.</li>
+      <li>Bluesky: in den juristischen und Politik-Feeds.</li>
+      <li>Reddit: <code>r/de</code>, <code>r/Recht</code>, <code>r/datenschutz</code>.</li>
+      <li>Open Knowledge Foundation Deutschland (OKF DE): Kontakt aufnehmen, eventuell Erwähnung im Newsletter.</li>
+      <li>Hacker News: erst nach erstem Real-User-Feedback, mit Show-HN-Format.</li>
+      <li>Heise/Golem: Pitch via Pressekontakt nach 1–2 Wochen organischer Reichweite.</li>
+    </ul>
+
+    <h3>Was im Launch-Post stehen sollte</h3>
+    <ul>
+      <li>Was ist es (1 Satz)</li>
+      <li>Warum (gegen welche bestehende Lücke)</li>
+      <li>Wie funktioniert es technisch (kurz, für Tech-Community)</li>
+      <li>Disclaimer und Lizenz</li>
+      <li>Wie man unterstützen kann (Repo-Issues, Spenden, Mund-zu-Mund)</li>
+    </ul>
+
+    <h2>E.8 — Post-Launch-Routine</h2>
+    <ul>
+      <li>Wöchentlich (Sonntag-Abend): überflieg den automatisierten Lauf, Stichprobe 3 LLM-Erklärungen.</li>
+      <li>Issue-Triage: Repo-Issues binnen 7 Tagen sichten.</li>
+      <li>Monatlich: Statistik anschauen, populärste Seiten, Suchbegriffe ohne Treffer → Inhaltsverbesserung.</li>
+      <li>Quartal: Modell-/Prompt-Review, Eskalationsschwelle prüfen.</li>
+    </ul>
+
+    <h2>Deliverable E</h2>
+    <div class="callout">
+      <ul>
+        <li>Domain registriert, DNS zeigt auf GitHub Pages, HTTPS aktiv.</li>
+        <li>GitHub Actions deployt erfolgreich.</li>
+        <li>Impressum, Datenschutzerklärung, Disclaimer live und gegengelesen.</li>
+        <li>Spenden-Seite live, drei Plattformen verlinkt.</li>
+        <li>Optional: GoatCounter aktiv und in Datenschutzerklärung beschrieben.</li>
+        <li>Soft-Launch-Posts veröffentlicht in mind. drei Kanälen.</li>
+        <li>Erster Wochenlauf nach Launch sauber durchgelaufen.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="phase-d.html">Phase D · Frontend</a>
+      <a class="next" href="risiken.html">Risiken &amp; offene Punkte</a>
+    </nav>
+  </main>
+</body>
+</html>

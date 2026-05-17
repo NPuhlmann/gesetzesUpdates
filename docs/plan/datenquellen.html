@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 · Datenquellen — GesetzesUpdates</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">← Übersicht</a></p>
+      <h1>01 · Datenquellen</h1>
+      <p class="lede">Wo deutsche Bundesgesetze maschinenlesbar herkommen — und was davon wir wofür einsetzen.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>Quellen-Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Quelle</th>
+          <th>Format</th>
+          <th>Aktualität</th>
+          <th>Rolle im MVP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.gesetze-im-internet.de">gesetze-im-internet.de</a></td>
+          <td>GII-XML, HTML, PDF</td>
+          <td>Latenz Tage bis Wochen</td>
+          <td><strong>Primärquelle</strong> für konsolidierte Volltexte</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.recht.bund.de">recht.bund.de (BGBl seit 2023)</a></td>
+          <td>PDF + RSS-Feeds</td>
+          <td>Tagesaktuell</td>
+          <td>Frühwarnung über RSS, ELI-URL als Quellenangabe</td>
+        </tr>
+        <tr>
+          <td><a href="https://api.offenegesetze.de">offenegesetze.de</a></td>
+          <td>PDF + OCR-Text, JSON-API</td>
+          <td>BGBl 1949–2022, danach nicht mehr</td>
+          <td>Historische Recherche/Archiv</td>
+        </tr>
+        <tr>
+          <td><a href="https://dip.bundestag.de">DIP (Dokumentationssystem)</a></td>
+          <td>JSON / XML REST</td>
+          <td>Nach Sitzungstagen</td>
+          <td>Phase 2: Verfahrenstracking</td>
+        </tr>
+        <tr>
+          <td><a href="https://testphase.rechtsinformationen.bund.de">rechtsinformationen.bund.de (NeuRIS)</a></td>
+          <td>LegalDocML.de, HTML, JSON</td>
+          <td>Testphase 2026, instabil</td>
+          <td>Beobachten, in Zukunft Primärquelle</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/QuantLaw/gesetze-im-internet">QuantLaw/gesetze-im-internet</a></td>
+          <td>XML-Snapshots auf GitHub</td>
+          <td>Mai 2020 – April 2025, danach unklar</td>
+          <td>Bootstrap für historische Diffs</td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/bundestag/gesetze">bundestag/gesetze</a></td>
+          <td>Markdown</td>
+          <td>Dormant seit März 2022</td>
+          <td>Code-Inspiration für XML→MD-Konverter</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Primärquelle: gesetze-im-internet.de</h2>
+    <dl class="kv">
+      <dt>Bulk-Einstieg</dt>
+      <dd><code>https://www.gesetze-im-internet.de/gii-toc.xml</code> — Inhaltsverzeichnis aller Gesetze mit ZIP-URL.</dd>
+      <dt>Pro Gesetz</dt>
+      <dd><code>https://www.gesetze-im-internet.de/&lt;kürzel&gt;/xml.zip</code> — XML + ggf. PDF-Anlagen.</dd>
+      <dt>Schema</dt>
+      <dd>GII-XML (DTD 1.01), vor-LegalDocML. Flach, konsoliderungsorientiert.</dd>
+      <dt>Lizenz</dt>
+      <dd>Gesetzestexte sind amtliche Werke (§ 5 UrhG, gemeinfrei). Tiefenverlinkung explizit erlaubt.</dd>
+      <dt>Vollständigkeit</dt>
+      <dd>Nur aktuelle Fassung, keine Historie. Nicht jedes Bundesgesetz ist erfasst (kuratierte Auswahl).</dd>
+      <dt>Bekannte Lücke</dt>
+      <dd>Änderungsgesetze fehlen — nur konsolidierte Stammgesetze. Diff entsteht durch Versionsvergleich, nicht durch Lektüre des Änderungstexts.</dd>
+    </dl>
+
+    <h2>Frühwarnung: recht.bund.de</h2>
+    <dl class="kv">
+      <dt>Sinn</dt>
+      <dd>gesetze-im-internet.de hinkt der Verkündung Tage bis Wochen nach. Über die BGBl-RSS-Feeds sehen wir, dass eine Änderung passiert ist, bevor der konsolidierte Text vorliegt.</dd>
+      <dt>RSS Teil I</dt><dd><code>https://www.recht.bund.de/SharedDocs/rss/feeds/rss_bgbl-1.xml</code></dd>
+      <dt>RSS Teil II</dt><dd><code>https://www.recht.bund.de/SharedDocs/rss/feeds/rss_bgbl-2.xml</code></dd>
+      <dt>URL-Pattern</dt>
+      <dd><code>https://www.recht.bund.de/eli/bund/BGBl-1/&lt;jahr&gt;/&lt;nr&gt;/regelungstext.pdf?__blob=publicationFile</code></dd>
+      <dt>Format</dt>
+      <dd>Aktuell PDF; LegalDocML.de-XML angekündigt, 2026 noch nicht durchgängig live.</dd>
+      <dt>Lizenz</dt><dd>Amtliche Werke, gemeinfrei.</dd>
+    </dl>
+
+    <h2>Phase-2-Quelle: DIP-API</h2>
+    <dl class="kv">
+      <dt>Base-URL</dt><dd><code>https://search.dip.bundestag.de/api/v1</code></dd>
+      <dt>Kern-Endpoints</dt>
+      <dd><code>/vorgang</code>, <code>/vorgangsposition</code>, <code>/drucksache</code>, <code>/drucksache-text/{id}</code>, <code>/plenarprotokoll</code></dd>
+      <dt>Auth</dt>
+      <dd>API-Key per Query oder Header. Öffentlicher Key wird periodisch rotiert; persönlicher Key per formloser E-Mail an <code>parlamentsdokumentation@bundestag.de</code>.</dd>
+      <dt>Rate Limit</dt><dd>Max. 25 parallele Requests.</dd>
+      <dt>Filter</dt><dd>U.a. <code>f.aktualisiert.start</code> — perfekt für Inkrement-Crawl.</dd>
+      <dt>Lizenz</dt>
+      <dd>Quellenangabe Pflicht, kommerzielle Nutzung erlaubt, Modifikationen markieren.</dd>
+      <dt>Community-Client</dt><dd><a href="https://github.com/bundesAPI/dip-bundestag-api">bundesAPI/dip-bundestag-api</a></dd>
+    </dl>
+
+    <h2>Konkurrenz / Inspiration</h2>
+    <ul>
+      <li><strong>buzer.de</strong> — paragraphenweise Synopsen seit 2006. Vollständig, aber visuell veraltet, ohne API/Export, keine Verfahrensverknüpfung. Hauptkonkurrent.</li>
+      <li><strong>rewis.io</strong> — kommerzielle Synopsen aktueller Änderungen, frei lesbar.</li>
+      <li><strong>dejure.org</strong> — Querverlinkung Norm ↔ Rechtsprechung, kein Diff-Tool.</li>
+      <li><strong>juris, Beck-online, Wolters Kluwer</strong> — Vollangebote, paywalled.</li>
+      <li><strong>bund.dev / bundesAPI</strong> — Aggregator inoffizieller OpenAPI-Specs deutscher Behörden, hilfreich für Phase 2/3.</li>
+    </ul>
+
+    <h2>Lizenz-Implikationen für unser Repo</h2>
+    <ul>
+      <li>Gesetzestexte: <strong>gemeinfrei</strong> (§ 5 UrhG) — uneingeschränkte Weiternutzung.</li>
+      <li>DIP-Daten (Phase 2): <strong>mit Quellenangabe</strong>, kommerziell erlaubt.</li>
+      <li>Unsere Aufbereitung (Markdown-Konvertierung, Struktur, Metadaten): <strong>CC-BY-4.0</strong>.</li>
+      <li>LLM-Erklärungen: <strong>CC-BY-4.0</strong> mit prominentem KI-Disclaimer.</li>
+      <li>Code (Scraper, Frontend): <strong>MIT</strong>.</li>
+    </ul>
+
+    <h2>Unsicherheiten</h2>
+    <div class="callout warn">
+      <p>Vor Phase A direkt prüfen:</p>
+      <ul>
+        <li>Aktivitätsstand von QuantLaw-Archiv nach April 2025 (Bootstrap-Quelle).</li>
+        <li>Ob LegalDocML.de-XML auf recht.bund.de inzwischen für einen Teil der Verkündungen produktiv ist — Stichtag in <a href="https://www.recht.bund.de/de/informationen/faq/faq_node.html">FAQ</a> kontrollieren.</li>
+        <li>Gültigkeit des öffentlichen DIP-API-Keys (für Phase 2).</li>
+        <li>Vollständigkeitsabgleich GII vs. eine kuratierte Liste „wichtige Bundesgesetze“ (z.B. BGB, StGB, GG, AO, EStG, SGB I–XII, BImSchG, …).</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="vision.html">00 · Vision</a>
+      <a class="next" href="architektur.html">02 · Architektur</a>
+    </nav>
+  </main>
+</body>
+</html>
