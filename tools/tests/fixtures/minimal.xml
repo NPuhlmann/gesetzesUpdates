@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dokumente builddate="20260101" doknr="BJNR000000000">
+  <norm builddate="20260101" doknr="BJNR000000000_HEAD">
+    <metadaten>
+      <jurabk>TEST</jurabk>
+      <amtabk>TestG</amtabk>
+      <ausfertigung-datum>2026-01-01</ausfertigung-datum>
+      <fundstelle typ="amtlich">
+        <periodikum>BGBl I</periodikum>
+        <zitstelle>2026, 1</zitstelle>
+      </fundstelle>
+      <langue>Testgesetz zur Überprüfung des Konverters</langue>
+      <kurzue>Testgesetz</kurzue>
+    </metadaten>
+    <textdaten>
+      <text format="XML">
+        <Content/>
+      </text>
+    </textdaten>
+  </norm>
+  <norm builddate="20260101" doknr="BJNR000000000_P1">
+    <metadaten>
+      <enbez>§ 1</enbez>
+      <titel>Erster Paragraph</titel>
+    </metadaten>
+    <textdaten>
+      <text format="XML">
+        <Content>
+          <P>(1) Dies ist der Inhalt des ersten Paragraphen.</P>
+          <P>(2) Dies ist ein zweiter Absatz.</P>
+        </Content>
+      </text>
+    </textdaten>
+  </norm>
+</dokumente>

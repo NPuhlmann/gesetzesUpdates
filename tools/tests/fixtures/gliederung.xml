@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dokumente builddate="20260101" doknr="BJNR000000001">
+  <norm builddate="20260101" doknr="BJNR_HEAD">
+    <metadaten>
+      <jurabk>GLIED</jurabk>
+      <langue>Gliederungstest</langue>
+    </metadaten>
+    <textdaten>
+      <text format="XML"><Content/></text>
+    </textdaten>
+  </norm>
+  <norm builddate="20260101" doknr="BJNR_SEC1">
+    <metadaten>
+      <gliederungseinheit>
+        <gliederungskennzahl>010</gliederungskennzahl>
+        <gliederungsbez>Buch 1</gliederungsbez>
+        <gliederungstitel>Allgemeiner Teil</gliederungstitel>
+      </gliederungseinheit>
+    </metadaten>
+    <textdaten>
+      <text format="XML"><Content/></text>
+    </textdaten>
+  </norm>
+  <norm builddate="20260101" doknr="BJNR_SEC1A">
+    <metadaten>
+      <gliederungseinheit>
+        <gliederungskennzahl>010010</gliederungskennzahl>
+        <gliederungsbez>Abschnitt 1</gliederungsbez>
+        <gliederungstitel>Personen</gliederungstitel>
+      </gliederungseinheit>
+    </metadaten>
+    <textdaten>
+      <text format="XML"><Content/></text>
+    </textdaten>
+  </norm>
+  <norm builddate="20260101" doknr="BJNR_P1">
+    <metadaten>
+      <enbez>§ 1</enbez>
+      <titel>Rechtsfähigkeit</titel>
+    </metadaten>
+    <textdaten>
+      <text format="XML">
+        <Content>
+          <P>Die Rechtsfähigkeit beginnt mit der Geburt.</P>
+        </Content>
+      </text>
+    </textdaten>
+  </norm>
+</dokumente>

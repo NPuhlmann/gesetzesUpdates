@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dokumente builddate="20260101" doknr="BJNR000000002">
+  <norm builddate="20260101" doknr="HEAD">
+    <metadaten>
+      <jurabk>INL</jurabk>
+      <langue>Inline-Test</langue>
+    </metadaten>
+    <textdaten><text format="XML"><Content/></text></textdaten>
+  </norm>
+  <norm builddate="20260101" doknr="P1">
+    <metadaten>
+      <enbez>§ 1</enbez>
+    </metadaten>
+    <textdaten>
+      <text format="XML">
+        <Content>
+          <P>Ein Satz mit <B>fett</B> und <I>kursiv</I> und einem<BR/>Zeilenumbruch.</P>
+          <P>Hier eine <DL Type="arabic"><DT>1.</DT><DD>erste Nummer</DD><DT>2.</DT><DD>zweite Nummer</DD></DL></P>
+        </Content>
+      </text>
+    </textdaten>
+  </norm>
+</dokumente>
