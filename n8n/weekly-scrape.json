@@ -1,0 +1,184 @@
+{
+  "name": "GesetzesUpdates — weekly-scrape",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 3 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "trigger-cron",
+      "name": "Cron Sonntag 03:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gesetzesupdates-manual",
+        "options": {}
+      },
+      "id": "trigger-webhook",
+      "name": "Manual Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 480],
+      "webhookId": "gesetzesupdates-manual"
+    },
+    {
+      "parameters": {
+        "command": "=set -euo pipefail\nREPO_DIR=\"${REPO_DIR:-/var/lib/n8n/gesetzesUpdates}\"\nBRANCH=\"${BRANCH:-main}\"\nKORPUS=\"${KORPUS:-meta/test-korpus.txt}\"\n\nif [ ! -d \"$REPO_DIR/.git\" ]; then\n  git clone --depth 50 \"$REPO_REMOTE\" \"$REPO_DIR\"\nfi\ncd \"$REPO_DIR\"\n\ngit fetch origin\ngit checkout \"$BRANCH\"\ngit reset --hard \"origin/$BRANCH\"\n\nuv sync --frozen\n\nuv run python -m tools.pipeline.weekly \\\n  --korpus \"$KORPUS\" \\\n  --quelle \"GII wöchentlich, KW $(date +%G-W%V)\"\n\nCOMMITS_AHEAD=$(git rev-list --count \"origin/$BRANCH..HEAD\")\necho \"COMMITS_AHEAD=$COMMITS_AHEAD\"\nif [ \"$COMMITS_AHEAD\" -gt 0 ]; then\n  git push origin \"$BRANCH\"\nfi\necho \"DONE\""
+      },
+      "id": "execute-pipeline",
+      "name": "Pipeline ausführen",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [520, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "has-commits",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "COMMITS_AHEAD=0",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-changes",
+      "name": "Änderungen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [800, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $env.GH_OWNER }}/{{ $env.GH_REPO }}/dispatches",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Accept", "value": "application/vnd.github+json" },
+            { "name": "X-GitHub-Api-Version", "value": "2022-11-28" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"event_type\": \"data-updated\",\n  \"client_payload\": {\n    \"week\": \"{{ $now.toFormat('yyyy-MM-dd') }}\",\n    \"trigger\": \"n8n-weekly\"\n  }\n}",
+        "options": {}
+      },
+      "id": "github-dispatch",
+      "name": "GitHub repository_dispatch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 320]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#gesetzesupdates' }}",
+        "text": "=:white_check_mark: Wochen-Lauf abgeschlossen. {{ $('Pipeline ausführen').item.json.stdout.split('\\n').slice(-10).join('\\n') }}",
+        "otherOptions": {}
+      },
+      "id": "notify-success",
+      "name": "Notify: Erfolg",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1360, 320],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#gesetzesupdates' }}",
+        "text": "=:warning: Wochen-Lauf — keine Änderungen erkannt (KW {{ $now.toFormat('kkkk-WW') }}).",
+        "otherOptions": {}
+      },
+      "id": "notify-noop",
+      "name": "Notify: Keine Änderungen",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1080, 520],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#gesetzesupdates' }}",
+        "text": "=:x: Wochen-Lauf FEHLGESCHLAGEN. Exit-Code: {{ $('Pipeline ausführen').item.json.exitCode }}.\n```{{ ($('Pipeline ausführen').item.json.stderr || '').slice(0, 1500) }}```",
+        "otherOptions": {}
+      },
+      "id": "notify-failure",
+      "name": "Notify: Fehler",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [800, 640],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Cron Sonntag 03:00": {
+      "main": [
+        [{ "node": "Pipeline ausführen", "type": "main", "index": 0 }]
+      ]
+    },
+    "Manual Webhook": {
+      "main": [
+        [{ "node": "Pipeline ausführen", "type": "main", "index": 0 }]
+      ]
+    },
+    "Pipeline ausführen": {
+      "main": [
+        [{ "node": "Änderungen?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Änderungen?": {
+      "main": [
+        [{ "node": "GitHub repository_dispatch", "type": "main", "index": 0 }],
+        [{ "node": "Notify: Keine Änderungen", "type": "main", "index": 0 }]
+      ]
+    },
+    "GitHub repository_dispatch": {
+      "main": [
+        [{ "node": "Notify: Erfolg", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 3600,
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "versionId": "weekly-scrape-v1",
+  "triggerCount": 2,
+  "tags": [
+    { "name": "gesetzesupdates" }
+  ]
+}

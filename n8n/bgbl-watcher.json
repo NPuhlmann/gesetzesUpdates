@@ -1,0 +1,88 @@
+{
+  "name": "GesetzesUpdates — bgbl-watcher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 7,19 * * *" }
+          ]
+        }
+      },
+      "id": "trigger-cron",
+      "name": "Cron 2x täglich",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "command": "=set -euo pipefail\nREPO_DIR=\"${REPO_DIR:-/var/lib/n8n/gesetzesUpdates}\"\nBRANCH=\"${BRANCH:-main}\"\ncd \"$REPO_DIR\"\ngit fetch origin\ngit checkout \"$BRANCH\"\ngit reset --hard \"origin/$BRANCH\"\nuv sync --frozen\nuv run python -m tools.pipeline.bgbl_watcher\n\nif ! git diff --quiet -- meta/pending-verkuendung.json meta/lücken.md; then\n  git add meta/pending-verkuendung.json meta/lücken.md 2>/dev/null || true\n  git -c user.name=\"GesetzesUpdates Bot\" -c user.email=\"bot@gesetzesupdates.invalid\" \\\n    commit -m \"chore(bgbl): pending-verkuendung aktualisiert\"\n  git push origin \"$BRANCH\"\n  echo \"BGBL_UPDATED=1\"\nelse\n  echo \"BGBL_UPDATED=0\"\nfi"
+      },
+      "id": "execute-watcher",
+      "name": "Watcher ausführen",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [520, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "has-updates",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "BGBL_UPDATED=1",
+              "operator": { "type": "string", "operation": "contains" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-updated",
+      "name": "Neue Einträge?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [800, 320]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#gesetzesupdates' }}",
+        "text": "=:newspaper: BGBl-Watcher: Neue Verkündungen erfasst.",
+        "otherOptions": {}
+      },
+      "id": "notify-bgbl",
+      "name": "Notify: BGBl-Update",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1080, 240],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Cron 2x täglich": {
+      "main": [[{ "node": "Watcher ausführen", "type": "main", "index": 0 }]]
+    },
+    "Watcher ausführen": {
+      "main": [[{ "node": "Neue Einträge?", "type": "main", "index": 0 }]]
+    },
+    "Neue Einträge?": {
+      "main": [
+        [{ "node": "Notify: BGBl-Update", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600,
+    "saveExecutionProgress": false,
+    "saveDataErrorExecution": "all"
+  },
+  "staticData": null,
+  "pinData": {},
+  "versionId": "bgbl-watcher-v1",
+  "triggerCount": 1,
+  "tags": [{ "name": "gesetzesupdates" }]
+}
