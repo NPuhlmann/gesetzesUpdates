@@ -101,6 +101,32 @@ def test_meta_atomic_fields_present(tmp_path: Path):
     assert expected_keys.issubset(meta.keys())
 
 
+def test_heading_with_newline_in_titel(tmp_path: Path):
+    """Newlines in <titel> dürfen Heading-Zeile nicht aufbrechen."""
+    xml = tmp_path / "nl.xml"
+    xml.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        "<dokumente>"
+        "<norm><metadaten><jurabk>NL</jurabk><langue>NL-Test</langue></metadaten>"
+        "<textdaten><text format='XML'><Content/></text></textdaten></norm>"
+        "<norm><metadaten><enbez>§ 2384</enbez>"
+        "<titel>Anzeigepflicht gegenüber Nachlassgläubigern,\nEinsichtsrecht</titel>"
+        "</metadaten><textdaten><text format='XML'>"
+        "<Content><P>Text.</P></Content></text></textdaten></norm>"
+        "</dokumente>",
+        encoding="utf-8",
+    )
+    result = xml_to_md.convert(
+        xml_path=xml, slug="nl",
+        gesetze_root=tmp_path / "g",
+        quelle_url="x", xml_quelle="x",
+    )
+    md = result.md_path.read_text(encoding="utf-8")
+    # Heading muss einzeilig sein
+    assert "### § 2384 Anzeigepflicht gegenüber Nachlassgläubigern, Einsichtsrecht" in md
+    assert "Nachlassgläubigern,\nEinsichtsrecht" not in md
+
+
 def test_raises_on_empty_xml(tmp_path: Path):
     empty = tmp_path / "empty.xml"
     empty.write_text("<?xml version='1.0'?><dokumente></dokumente>", encoding="utf-8")

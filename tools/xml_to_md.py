@@ -51,7 +51,7 @@ def convert(
 
     md_lines: list[str] = []
     langtitel = head_meta.get("langtitel") or head_meta.get("kurztitel") or slug.upper()
-    md_lines.append(f"# {langtitel}")
+    md_lines.append(f"# {_oneline(langtitel)}")
     md_lines.append("")
     if head_meta.get("ausfertigung_datum"):
         md_lines.append(f"*Ausfertigung: {head_meta['ausfertigung_datum']}*")
@@ -139,6 +139,14 @@ def _first_text(parent: etree._Element, tag: str) -> str | None:
     return txt or None
 
 
+_WS_COLLAPSE_RE = re.compile(r"\s+")
+
+
+def _oneline(text: str) -> str:
+    """Headings sind einzeilig — Newlines + Mehrfach-Whitespace zu einem Space."""
+    return _WS_COLLAPSE_RE.sub(" ", text).strip()
+
+
 def _join_text(elements: list[etree._Element]) -> str | None:
     parts = []
     for el in elements:
@@ -165,9 +173,9 @@ def _render_norm(norm: etree._Element) -> tuple[str, int]:
 
     # Fall 2: Paragraph/Artikel mit enbez (§ N, Art N, …)
     if enbez:
-        heading_text = enbez.strip()
+        heading_text = _oneline(enbez)
         if titel:
-            heading_text = f"{heading_text} {titel.strip()}"
+            heading_text = f"{heading_text} {_oneline(titel)}"
         # Prefix mit Gliederung-Heading falls vorhanden und nicht in vorheriger Norm gerendert
         # -> übersprungen; reine Gliederungsnorm kommt separat als eigene <norm>.
         block_lines = [f"### {heading_text}"]
@@ -187,8 +195,8 @@ def _render_norm(norm: etree._Element) -> tuple[str, int]:
 def _render_gliederung(gliederung: etree._Element) -> str:
     """Buch/Abschnitt/Titel — Heading-Level aus gliederungskennzahl-Länge."""
     kennzahl = _first_text(gliederung, "gliederungskennzahl") or ""
-    bez = _first_text(gliederung, "gliederungsbez") or ""
-    titel = _first_text(gliederung, "gliederungstitel") or ""
+    bez = _oneline(_first_text(gliederung, "gliederungsbez") or "")
+    titel = _oneline(_first_text(gliederung, "gliederungstitel") or "")
 
     # Tiefe: jede Hierarchieebene hat typischerweise 3 Ziffern; max ## bis ######
     depth = max(1, min(5, len(kennzahl) // 3 if kennzahl else 1))
@@ -236,7 +244,7 @@ def _render_content(content: etree._Element) -> tuple[str, int]:
             continue
         elif tag in ("Title", "Subtitle"):
             level = "####" if tag == "Title" else "#####"
-            t = _flatten_inline(child).strip()
+            t = _oneline(_flatten_inline(child))
             if t:
                 out_lines.append(f"{level} {t}")
                 out_lines.append("")
