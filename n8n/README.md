@@ -10,6 +10,19 @@ nur — die eigentliche Logik lebt in `tools/pipeline/`.
 | `weekly-scrape.json` | Wöchentlicher End-to-End-Lauf (scrape → diff → LLM → commit → push) | Cron So 03:00 Europe/Berlin + Webhook |
 | `bgbl-watcher.json` | RSS-Watcher BGBl I/II, schreibt `meta/pending-verkuendung.json` und flaggt Lücken | Cron 07:00 + 19:00 |
 
+### Live-Instanz (`automatisierung.nico-puhlmann.cloud`)
+
+Beide Workflows sind im Personal-Project, Ordner **GesetzesUpdates**, deployed:
+
+| Workflow | n8n-ID | URL |
+|---|---|---|
+| weekly-scrape | `XoCGIPUIEd5hMNHR` | https://automatisierung.nico-puhlmann.cloud/workflow/XoCGIPUIEd5hMNHR |
+| bgbl-watcher | `gNvny96e8B26kxsF` | https://automatisierung.nico-puhlmann.cloud/workflow/gNvny96e8B26kxsF |
+
+Die JSON-Dateien in diesem Ordner sind die kanonische Quelle (Versionierung im Git);
+die n8n-Instanz wird daraus aufgesetzt — entweder per Import (UI) oder per SDK-Code
+über den n8n-MCP-Server (`create_workflow_from_code` / `update_workflow`).
+
 ## Voraussetzungen auf dem n8n-Host
 
 1. **Tools im PATH:** `git`, `uv` (≥ 0.7), Python 3.12+.
