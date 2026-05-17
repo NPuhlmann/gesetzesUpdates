@@ -1,4 +1,75 @@
 {
-  "last_run": null,
-  "gesetze": {}
+  "gesetze": {
+    "ao_1977": {
+      "converted_at": "2026-05-17T13:01:11+00:00",
+      "etag": "\"33350-651280d5acfac\"",
+      "last_modified": "Wed, 06 May 2026 15:45:24 GMT",
+      "title": "Abgabenordnung",
+      "xml_path": "_source/a/ao_1977/2026-05-17.xml"
+    },
+    "betrvg": {
+      "converted_at": "2026-05-17T13:01:11+00:00",
+      "etag": "\"be02-61e0383a4b496\"",
+      "last_modified": "Wed, 24 Jul 2024 19:45:02 GMT",
+      "title": "Betriebsverfassungsgesetz",
+      "xml_path": "_source/b/betrvg/2026-05-17.xml"
+    },
+    "bgb": {
+      "converted_at": "2026-05-17T13:01:12+00:00",
+      "etag": "\"71465-651280c398f03\"",
+      "last_modified": "Wed, 06 May 2026 15:45:05 GMT",
+      "title": "Bürgerliches Gesetzbuch",
+      "xml_path": "_source/b/bgb/2026-05-17.xml"
+    },
+    "bimschg": {
+      "converted_at": "2026-05-17T13:01:11+00:00",
+      "etag": "\"10e1b-6512818736514\"",
+      "last_modified": "Wed, 06 May 2026 15:48:31 GMT",
+      "title": "Gesetz zum Schutz vor schädlichen Umwelteinwirkungen durch Luftverunreinigungen, Geräusche, Erschütterungen und ähnliche Vorgänge",
+      "xml_path": "_source/b/bimschg/2026-05-17.xml"
+    },
+    "estg": {
+      "converted_at": "2026-05-17T13:01:12+00:00",
+      "etag": "\"499c3-651280dcb0ebd\"",
+      "last_modified": "Wed, 06 May 2026 15:45:32 GMT",
+      "title": "Einkommensteuergesetz",
+      "xml_path": "_source/e/estg/2026-05-17.xml"
+    },
+    "gg": {
+      "converted_at": "2026-05-17T13:01:11+00:00",
+      "etag": "\"daa8-65128127ec2cb\"",
+      "last_modified": "Wed, 06 May 2026 15:46:51 GMT",
+      "title": "Grundgesetz für die Bundesrepublik Deutschland",
+      "xml_path": "_source/g/gg/2026-05-17.xml"
+    },
+    "gwg_2017": {
+      "converted_at": "2026-05-17T13:01:12+00:00",
+      "etag": "\"14058-651283270150c\"",
+      "last_modified": "Wed, 06 May 2026 15:55:47 GMT",
+      "title": "Gesetz über das Aufspüren von Gewinnen aus schweren Straftaten",
+      "xml_path": "_source/g/gwg_2017/2026-05-17.xml"
+    },
+    "sgb_1": {
+      "converted_at": "2026-05-17T13:01:12+00:00",
+      "etag": "\"5a15-651282133aeea\"",
+      "last_modified": "Wed, 06 May 2026 15:50:57 GMT",
+      "title": "Sozialgesetzbuch (SGB) Erstes Buch (I) - Allgemeiner Teil - (Artikel I des Gesetzes vom 11. Dezember 1975, BGBl. I S. 3015)",
+      "xml_path": "_source/s/sgb_1/2026-05-17.xml"
+    },
+    "stgb": {
+      "converted_at": "2026-05-17T13:01:12+00:00",
+      "etag": "\"22ec7-651280ba51e18\"",
+      "last_modified": "Wed, 06 May 2026 15:44:56 GMT",
+      "title": "Strafgesetzbuch",
+      "xml_path": "_source/s/stgb/2026-05-17.xml"
+    },
+    "uwg_2004": {
+      "converted_at": "2026-05-17T13:01:46+00:00",
+      "etag": "\"54f3-651282eaa3d14\"",
+      "last_modified": "Wed, 06 May 2026 15:54:43 GMT",
+      "title": "Gesetz gegen den unlauteren Wettbewerb",
+      "xml_path": "_source/u/uwg_2004/2026-05-17.xml"
+    }
+  },
+  "last_run": "2026-05-17T13:01:46+00:00"
 }
