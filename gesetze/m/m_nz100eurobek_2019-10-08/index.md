@@ -1,0 +1,29 @@
+# Bekanntmachung über die Ausprägung von deutschen Euro-Gedenkmünzen im Nennwert von 100 Euro (Goldmünze „UNESCO Welterbe Dom zu Speyer“)
+
+*Ausfertigung: 2019-10-08*
+
+### (XXXX)
+
+Gemäß den §§ 2, 4 und 5 des Münzgesetzes vom 16. Dezember 1999 (BGBl. I S. 2402) hat die Bundesregierung beschlossen, in Würdigung des UNESCO Welterbes Dom zu Speyer, eine Gedenkmünze zu 100 Euro aus Gold prägen zu lassen.
+
+Die Auflage der Münze beträgt maximal 175 000 Stück. Die Münze wird zu gleichen Teilen in den Münzstätten Berlin (Münzzeichen „A“), München (Münzzeichen „D“), Stuttgart (Münzzeichen „F“), Karlsruhe (Münzzeichen „G“) und Hamburg (Münzzeichen „J“) in Stempelglanzausführung geprägt.
+
+Die Münze wird ab dem 1. Oktober 2019 in den Verkehr gebracht. Sie besteht aus Gold mit einem Feingehalt von 999,9 Tausendteilen (Feingold), hat einen Durchmesser von 28 Millimetern und eine Masse von 15,55 Gramm.
+
+Die Bildseite zeigt das charakteristische „Gebirge“ aus Türmen, Kuppeln und Apsis. Im unteren Viertel der Münze wird ein Kreuzgratgewölbe aus der größten romanischen Hallenkrypta dargestellt.
+
+Die Wertseite zeigt einen Adler, den Schriftzug „BUNDESREPUBLIK DEUTSCHLAND“, die zwölf Europasterne, die Wertziffer mit der Euro-Bezeichnung sowie die Jahreszahl „2019“ und – je nach Münzstätte – das Münzzeichen „A“, „D“, „F“, „G“ oder „J“.
+
+Der Münzrand wird geriffelt ausgeführt.
+
+Der Entwurf stammt von dem Künstler Bodo Broschat aus Berlin.
+
+### Schlussformel
+
+**Der Bundesminister der Finanzen**
+
+### (XXXX)
+
+(Fundstelle: BGBl. I 2019, 1541)
+
+<table frame="none" pgwide="1" tocentry="%yes;"><tgroup align="left" char="" charoff="50" cols="2"><colspec colname="col1" colwidth="49.97*"/><colspec colname="col2" colwidth="50.03*"/><tbody valign="top"><row><entry VJ="1" align="center" colname="col1" colsep="0"><IMG Align="center" Height="214" Pos="inline" SRC="bgbl1_2019_j1541-1_0010.jpg" Type="jpg" Units="72" Width="213" alt=""/></entry><entry VJ="1" align="center" colname="col2"><IMG Align="center" Height="213" Pos="inline" SRC="bgbl1_2019_j1541-1_0020.jpg" Type="jpg" Units="72" Width="213" alt=""/></entry></row></tbody></tgroup></table>

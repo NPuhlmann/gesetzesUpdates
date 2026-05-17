@@ -1,0 +1,14 @@
+{
+  "amtabk": "AMPV",
+  "ausfertigung_datum": "2016-01-08",
+  "fundstelle": "BGBl I 2016, 47",
+  "jurabk": "AMPV",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "Arzneimittelprüfrichtlinien-Verordnung",
+  "langtitel": "Verordnung zur Anwendung der Arzneimittelprüfrichtlinien",
+  "quelle_url": "https://www.gesetze-im-internet.de/ampv/",
+  "slug": "ampv",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/ampv/xml.zip"
+}

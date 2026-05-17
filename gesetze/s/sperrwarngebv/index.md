@@ -1,0 +1,3 @@
+# Verordnung über Sicherungsmaßnahmen für militärische Sperr- und Warngebiete an der schleswig-holsteinischen Ost- und Westküste und im Nord-Ostsee-Kanal
+
+*Ausfertigung: 2012-06-01*

@@ -1,0 +1,14 @@
+{
+  "amtabk": "TierSeuchMeldV",
+  "ausfertigung_datum": "2026-03-10",
+  "fundstelle": "BGBl. I 2026, Nr. 61",
+  "jurabk": "TierSeuchMeldV",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "Tierseuchenmeldeverordnung",
+  "langtitel": "Verordnung über die Meldung von Seuchen bei Tieren",
+  "quelle_url": "https://www.gesetze-im-internet.de/tierseuchmeldv/",
+  "slug": "tierseuchmeldv",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/tierseuchmeldv/xml.zip"
+}

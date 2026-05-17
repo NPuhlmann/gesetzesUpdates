@@ -1,0 +1,14 @@
+{
+  "amtabk": "SymbolVO",
+  "ausfertigung_datum": "2009-12-15",
+  "fundstelle": "BGBl I 2009, 3870",
+  "jurabk": "SymbolVO",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "Akkreditierungssymbolverordnung",
+  "langtitel": "Verordnung zur Gestaltung und Verwendung des Akkreditierungssymbols der Akkreditierungsstelle",
+  "quelle_url": "https://www.gesetze-im-internet.de/symbolvo/",
+  "slug": "symbolvo",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/symbolvo/xml.zip"
+}

@@ -1,0 +1,14 @@
+{
+  "amtabk": "FinStabDEV",
+  "ausfertigung_datum": "2021-01-28",
+  "fundstelle": "BGBl I 2021, 110 (1165)",
+  "jurabk": "FinStabDEV",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "Finanzstabilitätsdatenerhebungsverordnung",
+  "langtitel": "Verordnung zur Durchführung von Datenerhebungen durch die Deutsche Bundesbank zur Erfüllung der Aufgaben nach dem Finanzstabilitätsgesetz",
+  "quelle_url": "https://www.gesetze-im-internet.de/finstabdev/",
+  "slug": "finstabdev",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/finstabdev/xml.zip"
+}

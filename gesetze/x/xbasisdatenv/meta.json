@@ -1,0 +1,14 @@
+{
+  "amtabk": "XBasisdatenV",
+  "ausfertigung_datum": "2022-03-28",
+  "fundstelle": "BGBl I 2022, 601",
+  "jurabk": "XBasisdatenV",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "XBasisdaten-Verordnung",
+  "langtitel": "Verordnung zur Einführung eines Datenübermittlungsstandards XBasisdaten",
+  "quelle_url": "https://www.gesetze-im-internet.de/xbasisdatenv/",
+  "slug": "xbasisdatenv",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/xbasisdatenv/xml.zip"
+}

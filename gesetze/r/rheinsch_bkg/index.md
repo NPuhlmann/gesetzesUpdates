@@ -1,0 +1,3 @@
+# Gesetz zu dem Übereinkommen vom 20. November 1963 zur Revision der am 17. Oktober 1868 in Mannheim unterzeichneten Revidierten Rheinschiffahrtsakte
+
+*Ausfertigung: 1966-07-06*

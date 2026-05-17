@@ -1,0 +1,14 @@
+{
+  "amtabk": "GIV",
+  "ausfertigung_datum": "2021-10-22",
+  "fundstelle": "BGBl I 2021, 4739",
+  "jurabk": "GIV",
+  "konverter_version": "0.1.0",
+  "konvertiert_am": "2026-05-17",
+  "kurztitel": "Gesundheits-IT Interoperabilitätsverordnung",
+  "langtitel": "Verordnung zur Förderung der Interoperabilität zwischen informationstechnischen Systemen im Gesundheitswesen",
+  "quelle_url": "https://www.gesetze-im-internet.de/giv/",
+  "slug": "giv",
+  "standangabe": null,
+  "xml_quelle": "https://www.gesetze-im-internet.de/giv/xml.zip"
+}

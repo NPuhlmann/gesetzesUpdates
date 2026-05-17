@@ -1,0 +1,31 @@
+# Bekanntmachung über die Ausprägung von deutschen Euro-Gedenkmünzen im Nennwert von 20 Euro (Gedenkmünze „Der Wolf und die sieben Geißlein“)
+
+*Ausfertigung: 2020-01-22*
+
+### (XXXX)
+
+Gemäß den §§ 2, 4 und 5 des Münzgesetzes vom 16. Dezember 1999 (BGBl. I S. 2402) hat die Bundesregierung beschlossen, zum Thema „Der Wolf und die sieben Geißlein“ eine deutsche Euro-Gedenkmünze im Nennwert von 20 Euro prägen zu lassen. Die Münze ist die neunte Ausgabe im Rahmen der 2012 begonnenen Serie „200 Jahre Grimms Märchen“.
+
+Die Auflage der Münze beträgt ca. 1,0 Millionen Stück, davon ca. 0,1 Millionen Stück in Spiegelglanzqualität. Die Prägung erfolgt durch das Bayerische Hauptmünzamt, München.
+
+Die Münze wird ab dem 16. Januar 2020 in den Verkehr gebracht. Sie besteht aus einer Legierung von 925 Tausendteilen Silber und 75 Tausendteilen Kupfer, hat einen Durchmesser von 32,5 Millimetern und eine Masse von 18 Gramm. Das Gepräge auf beiden Seiten ist erhaben und wird von einem schützenden, glatten Randstab umgeben.
+
+Die Bildseite zeigt die dominierende Wolfsfigur sowie die zu Tode erschrockenen Geißlein. Durch das fliehende Geißlein wird gleichzeitig auf den Fortgang der Geschichte verwiesen.
+
+Die Wertseite zeigt einen Adler, den Schriftzug „BUNDESREPUBLIK DEUTSCHLAND“, Wertziffer und Wertbezeichnung, das Prägezeichen „D“ des Bayerischen Hauptmünzamtes, München, die Jahreszahl 2020 sowie die zwölf Europasterne. Zusätzlich ist die Angabe „SILBER 925“ aufgeprägt.
+
+Der glatte Münzrand enthält in vertiefter Prägung die Inschrift:
+
+„DU BIST DER WOLF *“.
+
+Der Entwurf der Münze stammt von der Künstlerin Adelheid Fuss aus Potsdam.
+
+### Schlussformel
+
+**Der Bundesminister der Finanzen**
+
+### (XXXX)
+
+(Fundstelle: BGBl. I 2020, 134)
+
+<table frame="none" pgwide="1" tocentry="%yes;"><tgroup align="center" char="" charoff="50" cols="2"><colspec colname="col1"/><colspec colname="col2"/><tbody valign="top"><row><entry VJ="1" colname="col1" colsep="0"><IMG Align="center" Height="213" Pos="inline" SRC="bgbl1_2020_j0134-1_0010.jpg" Type="jpg" Units="72" Width="213" alt=""/></entry><entry VJ="1" colname="col2"><IMG Align="center" Height="213" Pos="inline" SRC="bgbl1_2020_j0134-1_0020.jpg" Type="jpg" Units="72" Width="213" alt=""/></entry></row></tbody></tgroup></table>

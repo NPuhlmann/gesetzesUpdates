@@ -1,0 +1,3 @@
+# Verordnung über die Verwaltung und Ordnung der Seelotsreviere Nord-Ostsee-Kanal I und Nord-Ostsee-Kanal II/Kieler Förde/Trave/Flensburger Förde
+
+*Ausfertigung: 2003-04-08*
